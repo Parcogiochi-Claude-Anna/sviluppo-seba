@@ -32,7 +32,7 @@ async function carica() {
     const card = el('article');
     card.append(
       el('h2', info.titolo || c.name),
-      el('small', [info.autore, info.data, info.stato].filter(Boolean).join(' · ')),
+      el('small', [info.autore, info.data, info.versione && 'v' + info.versione, info.stato].filter(Boolean).join(' · ')),
       el('p', info.descrizione),
       el('p', info.modifica && 'Ultima modifica: ' + info.modifica),
       link('Apri', `${nome}/`),
