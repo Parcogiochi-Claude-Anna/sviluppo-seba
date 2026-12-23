@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude S.Anna</title>
+<style>
+:root{--bg:#f6f5f2;--fg:#222;--mut:#666;--card:#fff;--line:#ddd;--acc:#c2603f}
+@media(prefers-color-scheme:dark){:root{--bg:#181817;--fg:#eee;--mut:#aaa;--card:#242423;--line:#3a3a38}}
+body{font-family:system-ui;background:var(--bg);color:var(--fg);max-width:520px;margin:auto;padding:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+h2{font-size:1.1rem;margin:0}small,footer{color:var(--mut)}a{color:var(--acc);margin-right:16px}
+</style>
+<h1>Claude S.Anna</h1>
+<p id="stato">Carico i progetti…</p>
+<main id="lista"></main>
+<footer><small>Progetto di amici, non ufficiale.</small></footer>
+<script>
+const owner = location.hostname.split('.')[0];
+const repo = location.pathname.split('/')[1];
+const el = (tag, testo) => { const e = document.createElement(tag); if (testo) e.textContent = testo; return e; };
+const link = (testo, href) => { const a = el('a', testo); a.href = href; return a; };
+
+async function carica() {
+  const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
+  if (!r.ok) throw new Error(r.status);
+  const cartelle = (await r.json()).filter(x => x.type === 'dir' && !x.name.startsWith('.'));
+  for (const c of cartelle) {
+    const nome = encodeURIComponent(c.name);
+    let info = {};
+    try { info = await (await fetch(`${nome}/info.json`, {cache: 'no-store'})).json() || {}; } catch {}
+    const card = el('article');
+    card.append(
+      el('h2', info.titolo || c.name),
+      el('small', [info.autore, info.data, info.stato].filter(Boolean).join(' · ')),
+      el('p', info.descrizione),
+      el('p', info.modifica && 'Ultima modifica: ' + info.modifica),
+      link('Apri', `${nome}/`),
+      link('Storico', `https://github.com/${owner}/${repo}/commits/main/${nome}`)
+    );
+    lista.append(card);
+  }
+  stato.textContent = cartelle.length ? '' : 'Ancora nessun progetto.';
+}
+carica().catch(() => stato.textContent = 'Non riesco a leggere i progetti. Riprova più tardi.');
+</script>
+</html>
