@@ -1,50 +1,373 @@
 <!doctype html>
 <html lang="it">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="spazio" content="sviluppo-SEBA🍁">
-<meta name="descrizione" content="Faccio cose, vedo gente">
-<meta name="versione" content="v1.0">
-<meta name="proprietario" content="Don Bastiano"> <!-- solo spazi personali -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude S.Anna</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍃</text></svg>">
 <style>
-:root{--bg:#f6f5f2;--fg:#222;--mut:#666;--card:#fff;--line:#ddd;--acc:#c2603f}
-@media(prefers-color-scheme:dark){:root{--bg:#181817;--fg:#eee;--mut:#aaa;--card:#242423;--line:#3a3a38}}
-body{font-family:system-ui;background:var(--bg);color:var(--fg);max-width:520px;margin:auto;padding:16px}
-article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-h2{font-size:1.1rem;margin:0}small,footer{color:var(--mut)}a{color:var(--acc);margin-right:16px}
+:root{--bg:#f6f8fa;--fg:#1f2328;--mut:#656d76;--card:#fff;--line:#d0d7de;--ok:#1a7f37;--ok-bg:#dafbe1;--warn:#9a6700;--warn-bg:#fff8c5;--off-bg:#eff1f3}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--card:#161b22;--line:#30363d;--ok:#3fb950;--ok-bg:rgba(46,160,67,.15);--warn:#d29922;--warn-bg:rgba(210,153,34,.15);--off-bg:rgba(139,148,158,.15)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.wrap,main,footer{max-width:1020px;margin:0 auto}
+.wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:1.15rem}.sub{font-size:.82rem;color:var(--mut);display:flex;align-items:center;gap:8px}.sub a{color:var(--mut);display:flex}
+nav,.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:.82rem;font-weight:500;padding:7px 12px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--mut)}.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+main{padding:20px 16px;display:flex;flex-direction:column;gap:28px}
+h2{font-size:1.05rem;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:10px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px}
+.title{font-weight:600;overflow-wrap:anywhere}.desc,.label,.recent{font-size:.85rem;color:var(--mut)}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.ok{color:var(--ok);background:var(--ok-bg);border-color:transparent}.warn{color:var(--warn);background:var(--warn-bg);border-color:transparent}.off{background:var(--off-bg)}
+.label{display:block;margin-top:12px;color:var(--fg);font-weight:600}
+ul{margin:4px 0 8px 18px;font-size:.85rem}li small{color:var(--mut)}
+.card .actions{justify-content:flex-end;margin-top:auto}
+.personal{margin-left:12px;padding-left:14px;border-left:2px solid var(--line)}
+.phead{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0 10px}.phead h3{font-size:.95rem}
+.filter{position:relative}
+.menu{position:absolute;left:0;top:calc(100% + 6px);z-index:10;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.menu[hidden]{display:none}
+.menu button{display:flex;justify-content:space-between;width:100%;border:0;background:none;color:var(--fg);padding:8px 10px;border-radius:6px;font-family:inherit;font-size:.85rem;cursor:pointer}
+.menu button:hover,.menu button.active{background:var(--off-bg)}
+.carousel{display:flex;align-items:center;gap:4px}
+.track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;flex:1;min-width:0}
+.track .card{flex:0 0 min(300px,85%);scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;margin:0}
+.track .actions{justify-content:flex-start}
+.arrow{border:0;background:none;color:var(--mut);font-size:1.6rem;cursor:pointer;padding:8px 4px}
+.prod{border-color:var(--ok)}
+#stato{font-size:.85rem;color:var(--mut)}#stato:empty{display:none}
+dialog{margin:auto;max-width:min(360px,90vw);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+footer{padding:16px;border-top:1px solid var(--line);text-align:center;font-size:.78rem;color:var(--mut)}
+@media(max-width:520px){header{position:static}} /* sul telefono la testata non resta fissa: ruba spazio */
+/* 24/12/2026 - Seba - medaglietta versione, riquadro descrizione, filtro a scelta multipla, legenda */
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ver{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:99px;background:linear-gradient(135deg,#8957e5,#1f6feb);color:#fff}
+.info-desc{font-size:.85rem;margin-top:8px;padding:6px 10px;border-left:3px solid #8957e5;background:var(--off-bg);border-radius:0 8px 8px 0}
+.mod{font-size:.78rem;color:var(--mut);padding-top:8px;border-top:1px dashed var(--line);margin-top:auto}
+.track .label{margin-top:0}.track ul{margin-bottom:0}.track .actions{margin-top:0}
+.menu{max-height:60vh;overflow-y:auto;min-width:230px}
+.menu label{display:flex;align-items:center;gap:8px;padding:7px 8px;font-size:.85rem;cursor:pointer;border-radius:6px}
+.menu label:hover{background:var(--off-bg)}.menu .label{margin:8px 8px 2px}
+.i{border:1px solid var(--line);background:var(--card);color:#58a6ff;border-radius:99px;width:32px;height:32px;font-size:1rem;cursor:pointer}
+h2 .i{margin-left:8px;vertical-align:middle}
+.legenda p{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:.85rem}
+.sviluppo{border-color:#1f6feb}
 </style>
-<h1>Claude S.Anna</h1>
-<p id="stato">Carico i progetti…</p>
-<main id="lista"></main>
-<footer><small>Progetto di amici, non ufficiale.</small></footer>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Claude S.Anna ⛲🍃</h1>
+      <div class="sub">🏢 Pagina Organizzazione su GitHub <!-- nuovo sottotitolo -->
+        <a id="gh" target="_blank" rel="noopener" aria-label="Organizzazione GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      </div>
+    </div>
+    <nav>
+      <a class="btn" id="link-repo" target="_blank" rel="noopener">📁 File parco</a> <!-- stessa pagina dell'icona GitHub -->
+      <a class="btn" id="link-doc" target="_blank" rel="noopener">📖 Documentazione</a>
+      <button class="btn" id="btn-team" type="button">👥 Info Team</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p id="stato" role="status">Carico gli spazi…</p>
+  <section>
+    <h2>🛠️ Sviluppo <button class="i" type="button" id="btn-legenda" aria-label="Legenda degli stati">ⓘ</button></h2>
+    <div id="ufficiale"></div>
+    <div class="personal">
+      <div class="phead">
+        <h3>↳ 🧑‍💻 Ambienti personali</h3>
+        <div class="filter">
+          <button class="btn" id="btn-filtro" type="button" aria-expanded="false">🔎 <span id="testo-filtro">Filtra: Tutti</span> ▾</button>
+          <div class="menu" id="menu" hidden></div>
+        </div>
+      </div>
+      <div class="carousel">
+        <button class="arrow" id="sx" type="button" aria-label="Scorri a sinistra">‹</button>
+        <div class="track" id="personali"></div>
+        <button class="arrow" id="dx" type="button" aria-label="Scorri a destra">›</button>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>🚀 Produzione</h2>
+    <div id="produzione"></div>
+  </section>
+</main>
+
+<footer>🎡 Parcogiochi condiviso tra i bro, crea, prova, distruggi qualunque cosa. 💥</footer>
+
+<dialog id="legenda" class="legenda"> <!-- legenda stati, testo riempito dalle costanti -->
+  <h2>ⓘ Stato degli ambienti</h2>
+  <div id="legenda-lista"></div>
+  <form method="dialog" class="actions" style="margin-top:14px"><button class="btn">Chiudi</button></form>
+</dialog>
+
+<dialog id="team">
+  <h2>👥 Info Team</h2>
+  <div id="team-lista"></div> <!-- riempito per ruoli -->
+  <form method="dialog" class="actions" style="margin-top:14px"><button class="btn">Chiudi</button></form>
+</dialog>
+
 <script>
-const owner = location.hostname.split('.')[0];
-const repo = location.pathname.split('/')[1];
-const el = (tag, testo) => { const e = document.createElement(tag); if (testo) e.textContent = testo; return e; };
-const link = (testo, href) => { const a = el('a', testo); a.href = href; return a; };
+// ===== Configurazione: si modifica qui, senza toccare la logica =====
+const OWNER = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'Parcogiochi-Claude-Anna'; // funziona anche aperto dal PC
+const REPO_HOME = 'Main-Home'; // ci scrivono solo gli admin: chi vi fa commit è admin
+const ORE_IN_USO = 24;      // ultimo push entro queste ore: "In uso"
+const GIORNI_ATTIVO = 14;   // entro questi giorni: "Attivo", poi "Inattivo"
+const CHIAVE = 'main-home:v3'; // memoria nel browser: rilegge solo ciò che è cambiato (GitHub: 60 letture l'ora)
+const ICONE = [['domandeaghiaccio', '🎮'], ['taboo', '🃏'], ['bomba', '💣'], ['10ma', '🔟'], ['spettro', '🌈'], ['heads', '🙉']];
+
+const $ = id => document.getElementById(id);
+// Crea elementi con textContent: i testi esterni non diventano mai codice
+const el = (tag, classe, testo) => { const e = document.createElement(tag); if (classe) e.className = classe; if (testo != null) e.textContent = testo; return e; };
+const link = (testo, href, primario) => { const a = el('a', primario ? 'btn primary' : 'btn', testo); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+
+const sito = repo => `https://${OWNER}.github.io/${repo}/`;
+const github = repo => `https://github.com/${OWNER}/${repo}`;
+
+async function api(percorso) {
+  const r = await fetch(`https://api.github.com/${percorso}`);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+// 24/12/2026 - Seba - ogni spazio decide i propri testi nei <meta> del suo index.html,
+// così per cambiarli non serve scrivere in Main-Home
+async function leggiMeta(repo) {
+  try {
+    const r = await fetch(sito(repo), { cache: 'no-store' });
+    if (!r.ok) return {};
+    const pagina = new DOMParser().parseFromString(await r.text(), 'text/html');
+    const m = n => pagina.querySelector(`meta[name="${n}"]`)?.content.trim() || '';
+    return { spazio: m('spazio'), descrizione: m('descrizione'), versione: m('versione') }; // niente più soprannomi
+  } catch { return {}; }
+}
+
+// Riserva se GitHub non dà la data del commit: accetta 24/12/2026 e 2026-12-24
+function leggiData(s) {
+  const it = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || '');
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (it) return new Date(+it[3], it[2] - 1, +it[1]).getTime();
+  if (iso) return new Date(+iso[1], iso[2] - 1, +iso[3]).getTime();
+  return Date.parse(s) || 0;
+}
+
+// esatta = data presa dal commit (ha anche l'ora); altrimenti solo il giorno
+function quando(t, esatta) {
+  if (!t) return '';
+  const ore = Math.floor((Date.now() - t) / 36e5);
+  if (esatta && ore < 24) return ore < 1 ? "meno di un'ora fa" : ore === 1 ? '1 ora fa' : `${ore} ore fa`;
+  const giorno = x => new Date(x).setHours(0, 0, 0, 0);
+  const g = Math.round((giorno(Date.now()) - giorno(t)) / 864e5);
+  return g <= 0 ? 'oggi' : g === 1 ? 'ieri' : `${g} giorni fa`;
+}
+
+// 24/12/2026 - Seba - data automatica: ultimo commit di ogni cartella.
+// La richiede solo se la cartella è cambiata (sha diverso), per non sprecare letture.
+async function leggiProgetti(repo, ramo, prima) {
+  const albero = (await api(`repos/${OWNER}/${repo}/git/trees/${ramo}?recursive=1`)).tree;
+  const nomi = albero.map(f => /^([^/]+)\/index\.html$/.exec(f.path)?.[1]).filter(Boolean);
+  return Promise.all(nomi.map(async c => {
+    const sha = albero.find(f => f.path === c)?.sha;
+    let info = {};
+    try { info = await (await fetch(`${sito(repo)}${c}/info.json`, { cache: 'no-store' })).json() || {}; } catch {}
+    const nome = info.titolo || c, vecchio = prima?.find(p => p.cartella === c);
+    if (vecchio?.esatta && vecchio.sha === sha) return { ...vecchio, nome };
+    try {
+      const [ultimo] = await api(`repos/${OWNER}/${repo}/commits?path=${encodeURIComponent(c)}&per_page=1`);
+      return { cartella: c, sha, nome, data: Date.parse(ultimo.commit.committer.date), esatta: true };
+    } catch { return { cartella: c, sha, nome, data: leggiData(info.data), esatta: false }; }
+  }));
+}
+
+// Username di chi ha fatto commit, dal più attivo; i bot sono esclusi
+const autori = repo => api(`repos/${OWNER}/${repo}/contributors?per_page=100`)
+  .then(l => l.filter(u => u.type === 'User').map(u => u.login));
+
+async function leggiSpazi(salvati, tutti) {
+  const repo = tutti
+    .filter(r => r.has_pages && /^(sviluppo|produzione)/i.test(r.name));
+  return Promise.all(repo.map(async r => {
+    const prod = /^produzione/i.test(r.name);
+    const ufficiale = prod || /pc-anna/i.test(r.name);
+    const prima = salvati?.find(s => s.repo === r.name);
+    const push = Date.parse(r.pushed_at);
+    const fermo = prima && prima.push === push; // nessun push dall'ultima visita
+    let { progetti = null, collaboratori = null } = prima || {};
+    if (!fermo || !progetti || progetti.some(p => !p.esatta))
+      progetti = await leggiProgetti(r.name, r.default_branch, progetti).catch(() => null);
+    if (!fermo || !collaboratori)
+      collaboratori = await autori(r.name).catch(() => null);
+    const meta = await leggiMeta(r.name);
+    const riserva = prod ? 'ufficiale' : ufficiale ? r.name : r.name.replace(/^sviluppo-*/i, 'Sviluppo ');
+    return { repo: r.name, ramo: r.default_branch, push, prod, ufficiale, meta, titolo: meta.spazio || riserva, progetti, collaboratori };
+  }));
+}
+
+const recenti = s => s.progetti && [...s.progetti].sort((a, b) => b.data - a.data).slice(0, 3);
+
+function stato(s) {
+  const ore = (Date.now() - s.push) / 36e5;
+  return ore <= ORE_IN_USO ? 'In uso' : ore <= GIORNI_ATTIVO * 24 ? 'Attivo' : 'Inattivo';
+}
+const CLASSI = { 'In uso': 'warn', 'Attivo': 'ok', 'Inattivo': 'off' };
+const PALLINI = { 'In uso': '🟡', 'Attivo': '🟢', 'Inattivo': '⚪' };
+const badgeStato = st => el('span', `badge ${CLASSI[st]}`, `${PALLINI[st]} ${st}`);
+
+// Nome dell'ambiente con la medaglietta della versione di fianco
+function nomeAmbiente(testo, versione) {
+  const riga = el('div', 'name');
+  riga.append(el('span', 'title', testo));
+  if (versione) riga.append(el('span', 'ver', `🏷️ ${versione}`));
+  return riga;
+}
+
+// Ultimi 3 progetti, uguali per ambienti ufficiali e personali
+function listaProgetti(s) {
+  const lista = el('ul'), ultimi = recenti(s);
+  if (!ultimi?.length) lista.append(el('li', '', ultimi ? 'Ancora nessun progetto.' : 'Elenco non disponibile.'));
+  else for (const p of ultimi) {
+    const li = el('li', '', `${icona(p.nome)} ${p.nome} `);
+    if (p.data) li.append(el('small', '', `(${quando(p.data, p.esatta)})`));
+    lista.append(li);
+  }
+  return lista;
+}
+const icona = nome => ICONE.find(([k]) => nome.toLowerCase().replace(/[^a-z0-9]/g, '').includes(k))?.[1] || '📦';
+const conIcona = t => /\p{Extended_Pictographic}/u.test(t) ? t : `💻 ${t}`;
+
+function cardUfficiale(s) {
+  const card = el('article', s.prod ? 'card prod' : 'card sviluppo');
+  const top = el('div', 'top');
+  top.append(nomeAmbiente(s.prod ? `🌍 ${s.titolo}` : conIcona(s.titolo), s.meta.versione), badgeStato(stato(s))); // Produzione ha lo stato calcolato come gli altri
+  card.append(top);
+  if (s.meta.descrizione) card.append(el('p', 'info-desc', s.meta.descrizione));
+  const azioni = el('div', 'actions');
+  azioni.append(link(s.prod ? '🚀 Visita produzione ↗' : '🛠️ Visita sviluppo ↗', sito(s.repo), true), link('📜 Storico completo ↗', `${github(s.repo)}/commits/${s.ramo}`));
+  if (s.prod) azioni.append(link('📦 Repository GitHub ↗', github(s.repo)));
+  card.append(el('span', 'label', '🕹️ Ultimi 3 progetti modificati:'), listaProgetti(s), azioni);
+  return card;
+}
+
+function cardPersonale(s) {
+  const card = el('article', 'card'), top = el('div', 'top'), azioni = el('div', 'actions');
+  top.append(nomeAmbiente(conIcona(s.titolo), s.meta.versione), badgeStato(stato(s)));
+  card.append(top);
+  if (s.meta.descrizione) card.append(el('p', 'info-desc', s.meta.descrizione));
+  card.append(el('span', 'label', '🕹️ Ultimi 3 progetti:'), listaProgetti(s));
+  const ultimo = recenti(s)?.[0];
+  card.append(el('p', 'mod', ultimo?.data ? `🕒 Ultima modifica: ${quando(ultimo.data, ultimo.esatta)}` : '🕒 Ultima modifica: non disponibile'));
+  azioni.append(link('🚪 Apri ↗', sito(s.repo), true), link('📜 Storico', `${github(s.repo)}/commits/${s.ramo}`));
+  card.append(azioni);
+  return card;
+}
+
+// 24/12/2026 - Seba - filtro a scelta multipla per stato e per nome.
+// Si salvano le voci tolte: così un ambiente nuovo compare subito.
+let personali = [];
+const STATI = ['In uso', 'Attivo', 'Inattivo'];
+const tolti = { stato: new Set(), nome: new Set() };
+
+function chiudiMenu() { $('menu').hidden = true; $('btn-filtro').setAttribute('aria-expanded', 'false'); }
+
+function voce(gruppo, valore, testo) {
+  const riga = el('label'), casella = el('input');
+  casella.type = 'checkbox';
+  casella.checked = !tolti[gruppo].has(valore);
+  casella.onchange = () => { tolti[gruppo][casella.checked ? 'delete' : 'add'](valore); mostraSchede(); };
+  riga.append(casella, el('span', '', testo));
+  return riga;
+}
+
+function mostraSchede() {
+  const visibili = personali.filter(s => !tolti.stato.has(stato(s)) && !tolti.nome.has(s.repo));
+  $('testo-filtro').textContent = visibili.length === personali.length ? `Filtra: Tutti (${personali.length})` : `Filtra: ${visibili.length} di ${personali.length}`;
+  $('personali').replaceChildren(...(visibili.length ? visibili.map(cardPersonale) : [el('p', 'desc', 'Nessun ambiente con questa selezione.')]));
+  $('personali').scrollLeft = 0;
+  frecce();
+}
+
+function mostraPersonali() {
+  const tutti = el('button', '', '✅ Seleziona tutti');
+  tutti.type = 'button';
+  tutti.onclick = e => { e.stopPropagation(); tolti.stato.clear(); tolti.nome.clear(); mostraPersonali(); };
+  $('menu').replaceChildren(tutti,
+    el('span', 'label', 'Stato'), ...STATI.map(v => voce('stato', v, `${PALLINI[v]} ${v}`)),
+    el('span', 'label', 'Ambienti'), ...personali.map(s => voce('nome', s.repo, s.titolo)));
+  mostraSchede();
+}
+
+// Frecce visibili solo quando c'è davvero da scorrere
+function frecce() {
+  const t = $('personali'), serve = t.scrollWidth > t.clientWidth + 2;
+  $('sx').hidden = $('dx').hidden = !serve;
+}
+
+function mostra(spazi) {
+  const ordinati = [...spazi].sort((a, b) => a.repo.localeCompare(b.repo));
+  $('ufficiale').replaceChildren(...ordinati.filter(s => s.ufficiale && !s.prod).map(cardUfficiale));
+  $('produzione').replaceChildren(...ordinati.filter(s => s.prod).map(cardUfficiale));
+  personali = ordinati.filter(s => !s.ufficiale);
+  mostraPersonali();
+}
+
+// 24/12/2026 - Seba - team per username, senza nomi nel codice:
+// admin = chi fa commit in Main-Home, collaboratori = chi fa commit negli spazi
+function mostraTeam(spazi, admin) {
+  const capi = [...new Set(admin)];
+  const altri = [...new Set(spazi.flatMap(s => s.collaboratori || []))].filter(n => !capi.includes(n)); // ognuno una volta sola
+  const nodi = [['🛡️ Admin', capi], ['🤝 Collaboratori', altri]].filter(g => g[1].length).flatMap(([ruolo, nomi]) => {
+    const ul = el('ul');
+    ul.append(...nomi.map(n => el('li', '', n)));
+    return [el('span', 'label', ruolo), ul];
+  });
+  $('team-lista').replaceChildren(...(nodi.length ? nodi : [el('p', 'desc', 'Elenco non disponibile: riprova più tardi.')]));
+}
 
 async function carica() {
-  const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
-  if (!r.ok) throw new Error(r.status);
-  const cartelle = (await r.json()).filter(x => x.type === 'dir' && !x.name.startsWith('.'));
-  for (const c of cartelle) {
-    const nome = encodeURIComponent(c.name);
-    let info = {};
-    try { info = await (await fetch(`${nome}/info.json`, {cache: 'no-store'})).json() || {}; } catch {}
-    const card = el('article');
-    card.append(
-      el('h2', info.titolo || c.name),
-      el('small', [info.autore, info.data, info.versione && 'v' + info.versione, info.stato].filter(Boolean).join(' · ')),
-      el('p', info.descrizione),
-      el('p', info.modifica && 'Ultima modifica: ' + info.modifica),
-      link('Apri', `${nome}/`),
-      link('Storico', `https://github.com/${owner}/${repo}/commits/main/${nome}`)
-    );
-    lista.append(card);
+  let salvati = null;
+  try { salvati = JSON.parse(localStorage.getItem(CHIAVE)); } catch {}
+  try {
+    const tutti = await api(`orgs/${OWNER}/repos?per_page=100`);
+    const push = Date.parse(tutti.find(r => r.name === REPO_HOME)?.pushed_at);
+    let admin = salvati?.admin;
+    if (!admin?.length || salvati.push !== push) admin = await autori(REPO_HOME).catch(() => salvati?.admin || []);
+    const spazi = await leggiSpazi(salvati?.spazi, tutti);
+    mostra(spazi);
+    mostraTeam(spazi, admin);
+    $('stato').textContent = spazi.length ? '' : 'Nessuno spazio online.';
+    try { localStorage.setItem(CHIAVE, JSON.stringify({ spazi, admin, push })); } catch {}
+  } catch {
+    if (salvati) { mostra(salvati.spazi); mostraTeam(salvati.spazi, salvati.admin); } // limite GitHub o rete assente: ultimi dati letti
+    $('stato').textContent = salvati ? 'GitHub non risponde: mostro gli ultimi dati letti.' : 'Non riesco a leggere gli spazi. Riprova più tardi.';
   }
-  stato.textContent = cartelle.length ? '' : 'Ancora nessun progetto.';
 }
-carica().catch(() => stato.textContent = 'Non riesco a leggere i progetti. Riprova più tardi.');
+
+$('gh').href = $('link-repo').href = `https://github.com/${OWNER}`;
+$('link-doc').href = `${github(REPO_HOME)}/blob/main/README.md`; // apre direttamente il README
+mostraTeam([], []);
+const LEGENDA = [['In uso', `push nelle ultime ${ORE_IN_USO} ore.`], ['Attivo', `ultimo push negli ultimi ${GIORNI_ATTIVO} giorni.`], ['Inattivo', `nessun push da ${GIORNI_ATTIVO}+ giorni.`]];
+$('legenda-lista').replaceChildren(...LEGENDA.map(([st, testo]) => { const p = el('p'); p.append(badgeStato(st), el('span', '', testo)); return p; }));
+$('btn-legenda').onclick = () => $('legenda').showModal();
+$('btn-team').onclick = () => $('team').showModal();
+$('btn-filtro').onclick = e => { e.stopPropagation(); $('menu').hidden = !$('menu').hidden; $('btn-filtro').setAttribute('aria-expanded', String(!$('menu').hidden)); };
+document.addEventListener('click', e => { if (!$('menu').contains(e.target)) chiudiMenu(); }); // le spunte non chiudono il menu
+document.addEventListener('keydown', e => { if (e.key === 'Escape') chiudiMenu(); });
+$('sx').onclick = () => $('personali').scrollBy({ left: -312, behavior: 'smooth' });
+$('dx').onclick = () => $('personali').scrollBy({ left: 312, behavior: 'smooth' });
+addEventListener('resize', frecce);
+frecce();
+carica();
 </script>
+</body>
 </html>
