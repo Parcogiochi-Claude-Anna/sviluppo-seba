@@ -17,7 +17,6 @@ In `index.html` (nella pagina principale di questo repository), subito sotto la 
 <meta name="spazio" content="sviluppo-SEBA🍁">
 <meta name="descrizione" content="Faccio cose, vedo gente">
 <meta name="versione" content="v1.0">
-<meta name="proprietario" content="Don Bastiano">
 ```
 
 ## Aggiungere o modificare un progetto
