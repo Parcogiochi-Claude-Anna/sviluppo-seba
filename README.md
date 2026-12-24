@@ -1,31 +1,32 @@
-# sviluppo-seba — spazio personale di Seba
+# sviluppo-seba: ambiente personale di Seba
 
-Qui si caricano i progetti per le prove personali di Seba.
-Sito: https://parcogiochi-claude-anna.github.io/sviluppo-seba/
-Scrive solo Seba e chi è abilitato da un admin.
+## Questo ambiente
+- **A cosa serve:** prove personali di Seba; è anche l'esempio per chi crea il proprio ambiente.
+- **Chi scrive:** Seba e chi è abilitato da un admin.
+- **Sito:** https://parcogiochi-claude-anna.github.io/sviluppo-seba/
 
-## Struttura
-- `index.html`: elenco automatico dei progetti. Non modificarlo per aggiungerne uno.
-- `autore-nomeprogetto/`: una cartella per progetto, minuscole e trattini.
-  - `index.html`: la pagina del progetto (obbligatorio)
-  - `info.json`: la scheda mostrata nell'elenco (obbligatorio)
+## Come si lavora qui
+- Qui si prova liberamente.
+- Quando un progetto è pronto, va proposto allo sviluppo ufficiale o alla Produzione.
+- Se copi `index.html` per il tuo ambiente, **cambia tutti i `meta`**.
 
-## info.json
-```json
-{"titolo":"Nome","autore":"Soprannome","data":"GG/MM/AAAA","versione":"1.0","stato":"in prova","descrizione":"Cosa fa, in breve","modifica":"Ultima modifica"}
+## Scheda dell'ambiente
+In `index.html` (nella pagina principale di questo repository), subito sotto la riga `viewport`:
+
+```html
+<meta name="spazio" content="sviluppo-SEBA🍁">
+<meta name="descrizione" content="Faccio cose, vedo gente">
+<meta name="versione" content="v1.0">
+<meta name="proprietario" content="Don Bastiano">
 ```
-Versione: cambia solo per modifiche importanti.
 
-## Regole per chi scrive il codice (anche modelli AI)
-- Solo HTML, CSS e JavaScript, senza installazioni né compilazione.
-- Percorsi relativi; niente database.
-- Pensato prima per il telefono, leggibile su PC, tema chiaro e scuro.
-- Nomi dei dati salvati nel browser con prefisso `autore-nomeprogetto:`.
-- Codice leggibile a mano; le funzioni nuove importanti hanno un commento con data, autore, cosa e perché.
-- Niente password, chiavi o dati personali: tutto è pubblico.
-- Consegna sempre `index.html` e `info.json` completi, indicando la cartella.
-- Non toccare cartelle di altri progetti.
+## Aggiungere o modificare un progetto
+1. Crea la cartella `autore-nomeprogetto/` con `index.html` e `info.json`.
+2. In `info.json` compila `titolo`, `autore`, `data` e `modifica` (esempio completo nelle convenzioni).
+3. Commit: `nomeprogetto: cosa è cambiato`.
+4. Controlla la pagina: `sviluppo-seba/autore-nomeprogetto/`.
 
-## Pubblicare
-Messaggio di commit chiaro: `nomeprogetto: cosa è cambiato`.
-In Produzione si passa solo con l'ok di un admin.
+L'elenco si aggiorna da solo: per un progetto nuovo non toccare l'`index.html` principale.
+
+## Regole comuni
+Meta, `info.json`, codice e stati: [CONVENZIONI.md](https://github.com/Parcogiochi-Claude-Anna/Main-Home/blob/main/CONVENZIONI.md). Se usi un'AI, passale questo README e quel file.
