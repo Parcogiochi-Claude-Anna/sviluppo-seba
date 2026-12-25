@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>❄️ DomandeAGhiaccio</title> <!-- 25/12: emoji nella scheda -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🗃️ Cassetto dei Giochi 🎲</title> <!-- 25/12: emoji nella scheda del browser -->
 <script>
 // 25/12/2026 · Seba (con Claude): tema chiaro/scuro a scelta; finché non tocchi il tasto segue il dispositivo.
 const THEME_KEY='seba-giochini:theme';
@@ -25,656 +25,376 @@ addEventListener('DOMContentLoaded',()=>{
 });
 addEventListener('pageshow',()=>applyTheme()); // tornando indietro riprende l'ultima scelta
 </script>
-  <style>
-    :root {
-      --bg: #f6f5f1;
-      --fg: #1d1d1b;
-      --mut: #6b6a64;
-      --card: #ffffff;
-      --line: #e3e1d9;
-      --acc: #c2410c;
-      --accfg: #ffffff;
-      --pill-bg: #eceae3;
-    }
- 
-    /* 25/12: tema scuro scelto dal tasto */
-    :root { color-scheme: light; }
-      :root[data-theme=dark] {
-        color-scheme: dark;
-        --bg: #121214;
-        --fg: #f1efe8;
-        --mut: #9a988f;
-        --card: #1b1c20;
-        --line: #2e3038;
-        --acc: #fb923c;
-        --accfg: #1a1008;
-        --pill-bg: #26282e;
-      }
- 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    [hidden] { display: none !important; }
- 
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      background: var(--bg);
-      color: var(--fg);
-      font: 16px/1.45 system-ui, -apple-system, sans-serif;
-      padding: 20px 14px 48px;
-      display: flex;
-      justify-content: center;
-    }
- 
-    .app { width: 100%; max-width: 680px; }
- 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-    }
- 
-    .back-link {
-      display: inline-block;
-      color: var(--mut);
-      text-decoration: none;
-      font-size: 0.9rem;
-      margin-bottom: 10px;
-    }
-    .back-link:hover { color: var(--fg); }
- 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
- 
-    h1 { font-size: 1.35rem; margin: 0; }
- 
-    #cnt {
-      background: var(--pill-bg);
-      border: 1px solid var(--line);
-      color: var(--fg);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
- 
-    #desc { color: var(--mut); font-size: 0.9rem; margin: 0 0 14px; }
- 
-    #chips {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
- 
-    .chip {
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--fg);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font: inherit;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
- 
-    .chip.on {
-      background: var(--acc);
-      color: var(--accfg);
-      border-color: var(--acc);
-      font-weight: 600;
-    }
- 
-    #card {
-      margin: 0 0 14px;
-      min-height: 240px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      cursor: pointer;
-      animation: in .22s ease;
-    }
- 
-    @keyframes in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: none; }
-    }
- 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
- 
-    #cat {
-      font-size: 0.76rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--acc);
-      font-weight: 700;
-      background: var(--pill-bg);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
- 
-    #step { color: var(--mut); font-size: 0.82rem; }
- 
-    #q {
-      font-size: clamp(20px, 3.2vw, 28px);
-      line-height: 1.3;
-      font-weight: 700;
-      margin: auto 0;
-      text-align: center;
-    }
- 
-    #hint {
-      background: var(--pill-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 14px;
-      color: var(--mut);
-      font-size: 0.88rem;
-      text-align: center;
-    }
- 
-    .card-tip {
-      text-align: center;
-      color: var(--mut);
-      font-size: 0.76rem;
-      opacity: 0.8;
-    }
- 
-    #bar { display: flex; gap: 10px; }
- 
-    #bar button {
-      font: inherit;
-      border-radius: 14px;
-      padding: 14px 16px;
-      cursor: pointer;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--fg);
-      font-weight: 600;
-    }
- 
-    #back { flex: 0 0 28%; }
-    #bar #next { /* 25/12: corretto, il tasto restava grigio */
-      flex: 1;
-      background: var(--acc);
-      color: var(--accfg);
-      border-color: var(--acc);
-      font-weight: 700;
-    }
- 
-    #bar button:disabled, .sm:disabled { opacity: 0.4; pointer-events: none; }
- 
-    #toast {
-      position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: 16px;
-      max-width: 652px;
-      margin: 0 auto;
-      background: var(--fg);
-      color: var(--bg);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.88rem;
-      z-index: 20;
-    }
- 
-    #toast button {
-      font: inherit;
-      font-weight: 700;
-      border: 0;
-      background: none;
-      color: var(--acc);
-      cursor: pointer;
-      padding: 4px 8px;
-    }
- 
-    #gest {
-      margin-top: 32px;
-      border-top: 1px solid var(--line);
-      padding-top: 8px;
-    }
- 
-    #gest > summary {
-      font-size: 0.92rem;
-      font-weight: 600;
-      padding: 12px 14px;
-      cursor: pointer;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-    }
- 
-    #gest[open] > summary { margin-bottom: 12px; }
- 
-    .blk {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      display: grid;
-      gap: 10px;
-    }
- 
-    .blk h3 {
-      font-size: 0.74rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--mut);
-      margin: 0;
-    }
- 
-    .sm {
-      font: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      border-radius: 12px;
-      padding: 11px;
-      cursor: pointer;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--fg);
-    }
- 
-    textarea {
-      font: inherit;
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--fg);
-      min-height: 76px;
-      resize: vertical;
-    }
- 
-    #dove { font-size: 0.8rem; color: var(--mut); }
-    #msg { font-size: 0.8rem; color: var(--acc); }
- 
-    #lista details { border-top: 1px solid var(--line); padding: 8px 0; }
-    #lista summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; }
- 
-    .rg {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 6px 0;
-      font-size: 0.88rem;
-    }
- 
-    .rg small { color: var(--mut); }
-    .rg button {
-      border: 0;
-      background: none;
-      color: var(--mut);
-      font-size: 1.1rem;
-      cursor: pointer;
-      padding: 0 6px;
-    }
- 
-    .vt { color: var(--mut); font-size: 0.85rem; }
- 
-    #sync {
-      font-size: 0.78rem;
-      color: var(--mut);
-      text-align: center;
-      margin-top: 12px;
-    }
- 
-    /* 25/12: dettagli presi dall'immagine del layout */
-    header { flex-wrap: wrap; }
-    .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .nav .back-link { margin: 0; }
-    #themeBtn { font: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
-    .chip.on { box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 60%, transparent); }
-    :root[data-theme=dark] #card { background: linear-gradient(160deg, #2a3442, #1b1c20 75%); border-color: #4b6075; box-shadow: 0 0 18px #4b607555; }
-    @media (min-width: 720px) {
-      .app { border: 1px solid var(--line); border-radius: 20px; padding: 20px; align-self: flex-start; }
-      #bar { justify-content: space-between; }
-      #back { flex: 0 0 auto; }
-      #next { flex: 0 0 auto; }
-    }
-  </style>
+<style>
+:root{--bg:#f6f6f7;--fg:#18181b;--mut:#65656f;--card:#fff;--line:#e4e4e7;--acc:#4f46e5;--soft:#f1f1f4}
+/* 25/12: tema scuro scelto dal tasto */
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121214;--fg:#f4f4f5;--mut:#a1a1aa;--card:#1c1c1f;--line:#2d2d32;--acc:#818cf8;--soft:#27272a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.4}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 48px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{margin:0;font-size:1.3rem;flex:1 1 calc(100% - 70px)} /* 25/12: posto per il tasto tema */
+.btn{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#sortBtn{margin-left:auto}
+@media (min-width:720px){h1{flex:0 0 auto;margin-right:8px}}
+#filterPanel{position:absolute;top:100%;left:0;width:min(100%,300px);max-height:65vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 10px 28px #0005}
+#filterPanel label{display:flex;gap:10px;align-items:center;padding:9px 8px;cursor:pointer}
+#filterPanel input{width:18px;height:18px;accent-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ideas{display:grid;gap:10px}
+@media (min-width:720px){.grid,.ideas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card,.idea{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card{display:flex;flex-direction:column;gap:10px;color:inherit;text-decoration:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;overflow-wrap:anywhere}
+.card:hover{border-color:var(--acc)}
+.card.held{border-color:var(--acc);background:var(--soft)}
+body.sorting .card{border-style:dashed;cursor:grab;touch-action:none}
+body.sorting .card.dragging{opacity:.5;border-color:var(--acc)}
+.top{display:flex;justify-content:space-between;gap:8px}
+.icon{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:1.35rem}
+.meta{display:flex;gap:6px;font-size:.78rem;color:var(--mut);white-space:nowrap}
+.meta span+span{border-left:1px solid var(--line);padding-left:6px}
+.name{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h3{margin:0;font-size:.9rem} /* 25/12: ridotto perché i nomi lunghi non vadano a capo */
+.tag{font-size:.7rem;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--mut)}
+p{margin:0}
+.desc,.idea p{font-size:.85rem;color:var(--mut)}
+.note{font-size:.78rem;color:var(--acc);background:var(--soft);border-radius:8px;padding:6px 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.section{display:flex;justify-content:space-between;align-items:center;margin:32px 0 12px}
+h2{margin:0;font-size:1rem}
+.idea{cursor:pointer;overflow-wrap:anywhere}
+.idea p{margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.idea.open p{-webkit-line-clamp:unset}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(92vw,420px)}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-size:.8rem;color:var(--mut)}
+input[type=text],textarea{width:100%;margin:4px 0 12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:1rem}
+textarea{min-height:80px;resize:vertical}
+.actions{display:flex;justify-content:flex-end;gap:8px}
+#menu{position:fixed;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px #0004}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--fg);padding:8px 12px;border-radius:8px;cursor:pointer}
+#menu button:hover{background:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.85rem;white-space:nowrap;z-index:60}
+/* 25/12: eliminazione idee */
+.idea{position:relative}
+.idea h3{padding-right:28px}
+.del{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--mut);font-size:1rem;padding:8px;cursor:pointer}
+#undo{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.85rem;white-space:nowrap;z-index:60}
+#undo button{border:0;background:none;color:inherit;font-weight:700;cursor:pointer;padding:6px}
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="nav"> <!-- 25/12: ritorno e tema sulla stessa riga, il titolo ha più spazio -->
-      <a href="index.html" class="back-link">← Cassetto dei Giochi</a> <!-- 25/12: nome nuovo -->
-      <button id="themeBtn" type="button"></button> <!-- 25/12: tasto tema -->
+<div class="wrap">
+  <header>
+    <h1>🗃️ Cassetto dei Giochi 🎲</h1>
+    <button id="themeBtn" class="btn" type="button"></button> <!-- 25/12: tasto tema -->
+    <button id="filterBtn" class="btn" type="button" aria-expanded="false"></button>
+    <button id="sortBtn" class="btn" type="button">⇅ Sposta</button>
+    <div id="filterPanel" hidden></div>
+  </header>
+  <main>
+    <section id="grid" class="grid" aria-label="Giochi"></section>
+    <div class="section">
+      <h2>💡 Prossime idee</h2>
+      <button id="addIdea" class="btn" type="button">+ Nuova idea</button>
     </div>
+    <section id="ideas" class="ideas"></section>
+  </main>
+</div>
  
-    <header>
-      <h1>❄️ DomandeAGhiaccio 🧊🎲</h1>
-      <span id="cnt"></span>
-    </header>
+<div id="menu" hidden>
+  <button type="button" data-field="noteInput">✏️ Annota</button>
+</div>
  
-    <p id="desc">Scegli una categoria e pesca una domanda: ogni categoria dice come rispondere.</p>
-    <div id="chips"></div>
- 
-    <div id="card" role="button" tabindex="0" aria-label="Prossima domanda">
-      <div class="card-top">
-        <span id="cat"></span>
-        <span id="step"></span>
-      </div>
-      <p id="q"></p>
-      <div id="hint"></div>
-      <div class="card-tip">Tocca la carta per pescare</div>
+<dialog id="editDialog">
+  <form method="dialog" id="editForm">
+    <h2 id="editTitle"></h2><br>
+    <label>Nota<textarea id="noteInput" maxlength="140"></textarea></label>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Annulla</button>
+      <button class="btn on">Salva</button>
     </div>
+  </form>
+</dialog>
  
-    <div id="bar">
-      <button id="back" type="button">← Indietro</button>
-      <button id="next" type="button">▶ Via</button>
+<dialog id="ideaDialog">
+  <form method="dialog" id="ideaForm">
+    <h2>Nuova idea</h2><br>
+    <label>Titolo<input type="text" id="ideaTitle" maxlength="60" required pattern=".*\S.*"></label>
+    <label>Descrizione (facoltativa)<textarea id="ideaDesc" maxlength="200"></textarea></label>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Annulla</button>
+      <button class="btn on">Aggiungi</button>
     </div>
+  </form>
+</dialog>
  
-    <div id="toast">
-      <span id="ttxt">Domanda eliminata</span>
-      <button id="annulla" type="button">ANNULLA</button>
-    </div>
+<div id="toast" role="status" hidden></div>
+<div id="undo" role="status" hidden><span></span><button type="button">ANNULLA</button></div> <!-- 25/12 -->
  
-    <details id="gest">
-      <summary id="gestSummary">Gestisci le domande</summary>
-      <div class="blk">
-        <h3>Aggiungi una domanda</h3>
-        <textarea id="nuova" placeholder="Scrivi la tua domanda…"></textarea>
-        <div id="dove"></div>
-        <button class="sm" id="salva" type="button">Aggiungi domanda</button>
-        <div id="msg" role="status"></div>
-      </div>
-      <div class="blk">
-        <h3>Tutte le domande</h3>
-        <div id="lista"></div>
-      </div>
-    </details>
+<script>
+// ===== Impostazioni =====
+const PREFIX = 'seba-giochini:';
+const HOLD_MS = 450;      // pressione lunga (touch) per annotare
+const MOVE_PX = 10;       // oltre questo spostamento è uno scorrimento
+const EDGE_PX = 70;       // bordo che fa scorrere la pagina mentre sposti
+const SCROLL_STEP = 12;
+const TOAST_MS = 2500;
+const UNDO_MS = 6000;     // 25/12: tempo per annullare l'eliminazione di un'idea
  
-    <div id="sync">Solo su questo browser.</div>
-  </div>
+// 25/12/2026 · Seba (con Claude): giochi, etichette e colori stanno in giochi.json, uguali per tutti.
+let GAMES = [];
+const BASE_IDEAS = [
+  {title:'👆 Chi è più probabile che...', desc:'Esce una domanda tipo "Chi è più probabile che arrivi in ritardo?". Al tre tutti indicano una persona: chi ne prende di più perde il round.'},
+  {title:'🕵️ Impostore', desc:'Tutti ricevono in segreto la stessa parola tranne uno, che ne ha una simile. Si fanno domande a giro per smascherarlo.'},
+  {title:'⚡ Duello di riflessi', desc:'Schermo diviso in due: vince chi tocca per primo quando diventa verde.'}
+];
  
-  <script>
-    const UNDO_MS = 6000;
-    const CATS = {
-      porteresti: { n: "🏝️ Cosa porteresti", h: "Rispondono tutti. Vale giustificare le scelte.", q: [
-        "Vivi un anno su un'isola deserta. Puoi portare 3 oggetti (niente telefono). Quali?",
-        "Viaggio di 10 anni nello spazio: una persona che conosci, un film o libro, un cibo. Cosa porti?",
-        "Ti mandano indietro in un'epoca storica a tua scelta. Quale, e cosa porti dal presente per fare il furbo?",
-        "Apocalisse zombie: un solo oggetto di casa tua. Non vale l'ovvio.",
-        "Bagaglio a mano per un mese di viaggio: cosa c'è dentro che nessuno si aspetterebbe?",
-        "Una settimana in una grotta con 3 persone di questo tavolo. Chi scegli e perché?",
-        "Gli altri scelgono 3 oggetti che devi portare su un'isola deserta. Cosa pensi che ti facciano portare?",
-        "Puoi portare nel mondo reale un solo oggetto da un videogioco. Quale e cosa ci fai?",
-        "Hai 60 secondi per uscire di casa. Persone e animali sono già salvi. Cosa prendi?",
-        "Un oggetto che hai e che metteresti nel museo della tua vita: quale?",
-        "Ti trasferisci su Marte e puoi portare un solo cibo di casa. Quale, sapendo che finirà?",
-        "Puoi portare con te un'abilità da subito, come se l'avessi sempre avuta. Quale e quando ti serve di più?"
-      ]},
-      faresti: { n: "🤔 Cosa faresti se", h: "Prima rispondi d'istinto, poi spiega.", q: [
-        "Trovi una valigia con 50.000 € senza nome. Cosa fai nelle prime 24 ore?",
-        "Sei invisibile per un giorno. Cosa fai, e cosa non faresti mai?",
-        "Puoi mandare un messaggio al te di 15 anni fa, massimo 10 parole. Cosa scrivi?",
-        "Comandi il tuo paese per 24 ore ma solo piccole cose. Cosa cambi?",
-        "Ogni bugia che dici diventa vera per un giorno. Come ti comporti?",
-        "Sei bloccato in ascensore 3 ore con una persona inaspettata. Chi, e di cosa parlate?",
-        "Cena con una persona, vivente o no. Chi è e qual è la prima domanda?",
-        "Domani internet sparisce per un mese. Cosa fai la prima settimana?",
-        "Ti pagano un anno per imparare una cosa sola. Cosa scegli?",
-        "Puoi cancellare un'abitudine di tutta l'umanità. Quale?",
-        "Ti svegli e tutti ti conoscono come una persona famosa. Qual è la prima cosa che fai?",
-        "Per un giorno leggi i pensieri di una sola persona di questo gruppo. Chi, e cosa temi di scoprire?"
-      ]},
-      dilemmi: { n: "⚖️ Dilemmi", h: "Scegli. Poi spiega perché l'altra opzione è peggiore.", q: [
-        "Sapere sempre quando qualcuno mente, o poter mentire senza mai essere scoperto?",
-        "Rifare gli ultimi 5 anni sapendo ciò che sai ora, o vedere i prossimi 5 senza poterli cambiare?",
-        "Essere il migliore al mondo in una cosa inutile, o nella media in tutto?",
-        "Mai più film e serie, o mai più musica?",
-        "Dire sempre ciò che pensi, o non poter mai parlare male di nessuno, nemmeno in privato?",
-        "Teletrasporto solo verso posti già visitati, o volare ma solo a 10 km/h?",
-        "Avere sempre 5 minuti di anticipo, o trovare sempre posto libero (parcheggio, tavolo, posto a sedere)?",
-        "Cucinare per 10 persone un piatto che non sai fare, o lodare ogni portata di una cena orrenda?",
-        "Sapere cosa pensano gli altri di te, o cosa pensavi tu a 15 anni?",
-        "Lavorare 4 ore al giorno con stipendio medio, o 10 ore per 5 anni con stipendio altissimo e poi stop?",
-        "Vivere 5 anni dove vuoi con tutto pagato, ma senza poter tornare a casa, o restare dove sei per sempre?",
-        "Non dormire mai ma essere sempre riposato, o dormire 12 ore e avere un'energia fuori scala?"
-      ]},
-      opinioni: { n: "🔥 Opinioni forti", h: "Difendila. Gli altri possono ribattere, ma con garbo.", q: [
-        "Qual è l'opinione sul cibo per cui verresti attaccato?",
-        "Una cosa famosissima che secondo te è sopravvalutata.",
-        "Una cosa sottovalutata che tutti dovrebbero provare almeno una volta.",
-        "Una regola sociale che trovi inutile e non rispetti.",
-        "Un film, serie o gioco che tutti amano e a te ha annoiato.",
-        "Una tua piccola mania che per te è normale e per gli altri no.",
-        "Un lavoro che sembra facile ma secondo te è durissimo.",
-        "La cosa più sopravvalutata dell'essere adulti.",
-        "La tua teoria del complotto innocua preferita.",
-        "Una cosa che si fa sempre in un certo modo ma andrebbe fatta al contrario."
-      ]},
-      racconta: { n: "📖 Racconta", h: "Basta una storia breve. Nessun giudizio.", q: [
-        "Una volta hai capito di aver sbagliato strada e hai fatto finta di niente. Racconta.",
-        "La cosa più strana che hai mangiato, per sfida o per caso.",
-        "Il momento in cui ti sei sentito più fuori posto.",
-        "Un colpo di fortuna assurdo che ti è capitato.",
-        "Un oggetto a cui sei irrazionalmente affezionato.",
-        "Una cosa che da piccolo credevi vera e invece no.",
-        "Il lavoretto o la cosa più strana che hai fatto per guadagnare dei soldi.",
-        "Un consiglio ricevuto che ti ha cambiato un po' le cose.",
-        "L'ultima volta che hai riso così tanto da non riuscire a fermarti.",
-        "Una figuraccia che ora ti fa ridere."
-      ]},
-      sfide: { n: "🎯 Sfide di gruppo", h: "Tutti partecipano. Si fa al volo.", q: [
-        "Due verità e una bugia su di te. Gli altri indovinano qual è la bugia.",
-        "Ognuno dà 3 parole per descrivere la persona alla sua destra. Solo se sincere.",
-        "Al tre, tutti indicano chi sopravviverebbe meglio a un'apocalisse tra voi.",
-        "Pitch in 30 secondi: inventa un'attività da aprire qui vicino con quello che c'è sul tavolo.",
-        "Inventa uno sport usando solo oggetti sul tavolo. Regole in 30 secondi.",
-        "Al tre, tutti indicano chi sarebbe il peggior compagno di viaggio. Chi è, e perché?",
-        "Ognuno dice un talento inutile che ha. Gli altri votano il più impressionante.",
-        "Ognuno dice una parola. Insieme costruite una storia, una parola a testa, per 1 minuto."
-      ]}
-    };
-    const LIBERA = { n: "🎲 Senza categoria", h: "Nessuna regola. Risponde chi ha voglia." };
-    const meta = k => CATS[k] || LIBERA;
-    const $ = id => document.getElementById(id);
-    const nid = () => 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const hid = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return 'h' + (h >>> 0).toString(36); };
-    const rnd = n => Math.floor(Math.random() * n);
-    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// ===== Stato salvato nel browser =====
+const $ = id => document.getElementById(id);
+function load(key, fallback){
+  try{
+    const v = JSON.parse(localStorage.getItem(PREFIX + key));
+    const ok = v && typeof v === 'object' && Array.isArray(v) === Array.isArray(fallback);
+    return ok ? v : fallback;
+  }catch{ return fallback; }
+}
+function save(key, value){
+  try{ localStorage.setItem(PREFIX + key, JSON.stringify(value)); }
+  catch{ toast('Non salvato: memoria del browser bloccata'); }
+}
+const state = {order:load('order', []), notes:load('notes', {}), ideas:load('ideas', [])};
+const hidden = new Set();   // filtro: vale finché la pagina resta aperta
+let sorting = false, editing = null, toastTimer;
  
-    const BASE = [];
-    Object.entries(CATS).forEach(([k, c]) => c.q.forEach(t => BASE.push({ id: 'b' + hid(k + t), k, t })));
-    [
-      "Se la tua vita fosse un film, che titolo avrebbe? Massimo 3 parole.",
-      "Inventa una festa nuova: cosa si festeggia e cosa si fa?",
-      "L'ultima cosa che hai cercato online e di cui ora ti stupisci?"
-    ].forEach(t => BASE.push({ id: 'b' + hid('libera' + t), k: "libera", t }));
+function toast(text){
+  $('toast').textContent = text; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, TOAST_MS);
+}
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text) n.textContent = text;
+  return n;
+}
+function orderedGames(){
+  const saved = state.order.map(id => GAMES.find(g => g.id === id)).filter(Boolean);
+  return [...new Set([...saved, ...GAMES])];
+}
+// 25/12: il testo dell'etichetta diventa nero o bianco per restare leggibile
+function paint(tag, c){
+  if(!/^#[0-9a-f]{6}$/i.test(c)) return tag; // 25/12: solo colori #rrggbb
+  const [r, gr, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  tag.style.background = tag.style.borderColor = c;
+  tag.style.color = r * .299 + gr * .587 + b * .114 > 150 ? '#000' : '#fff';
+  return tag;
+}
  
-    const KEY = 'seba-giochini:dag';
-    let S = { custom: [], hidden: [] };
-    try {
-      const r = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (r && Array.isArray(r.custom) && Array.isArray(r.hidden)) S = r;
-    } catch (e) {}
-    S.custom = S.custom.filter(o => o && typeof o.t === 'string');
-    S.custom.forEach(o => { o.custom = true; if (!o.id) o.id = nid(); });
+// ===== Giochi =====
+function renderGames(){
+  $('grid').replaceChildren(...orderedGames().map(g => {
+    const card = el('a', 'card');
+    card.href = g.url || '#'; card.draggable = false; card.dataset.id = g.id;
+    card.hidden = hidden.has(g.id);
+    const top = el('div', 'top'), meta = el('div', 'meta');
+    if(g.timer) meta.append(el('span', '', '⏱'));
+    meta.append(el('span', '', '👥 ' + g.min));
+    top.append(el('div', 'icon', g.icon), meta);
+    const name = el('div', 'name');
+    name.append(el('h3', '', g.title));
+    if(g.tag) name.append(paint(el('span', 'tag', g.tag), g.color)); // 25/12: da giochi.json
+    card.append(top, name, el('p', 'desc', g.desc));
+    if(state.notes[g.id]) card.append(el('p', 'note', state.notes[g.id]));
+    return card;
+  }));
+}
  
-    const saveLocal = () => {
-      try {
-        localStorage.setItem(KEY, JSON.stringify(S));
-        $('sync').textContent = "Solo su questo browser.";
-      } catch (e) {
-        $('sync').textContent = "Memoria del browser bloccata.";
-      }
-    };
+// 25/12/2026 · Seba (con Claude): gesti unici per dito e mouse (pointer events),
+// perché il trascinamento HTML5 sul telefono è inaffidabile.
+let press = null, drag = null, suppressClick = false, lastPointer = 'mouse';
+const cardOf = node => node && node.closest ? node.closest('.card') : null;
  
-    const tutte = () => BASE.concat(S.custom).filter(o => !S.hidden.includes(o.t));
-    const pool = () => tutte().filter(o => filtro === "tutte" || o.k === filtro);
-    const usati = new Set();
-    let filtro = "tutte", rest = [], storia = [], pos = -1, rim = false;
+function cancelPress(){
+  if(!press) return;
+  clearTimeout(press.timer); press.card.classList.remove('held'); press = null;
+}
+$('grid').addEventListener('pointerdown', e => {
+  lastPointer = e.pointerType; suppressClick = false;
+  const card = cardOf(e.target);
+  if(!card || e.button !== 0 || !e.isPrimary) return;
+  if(sorting){
+    e.preventDefault();
+    drag = {card, x:e.clientX, y:e.clientY};
+    card.classList.add('dragging');
+    requestAnimationFrame(autoScroll);
+  }else if(e.pointerType !== 'mouse'){
+    press = {card, x:e.clientX, y:e.clientY, long:false};
+    press.timer = setTimeout(() => { press.long = true; card.classList.add('held'); }, HOLD_MS);
+  }
+});
+addEventListener('pointermove', e => {
+  if(press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > MOVE_PX) cancelPress();
+  if(drag){ drag.x = e.clientX; drag.y = e.clientY; reorder(); }
+});
+addEventListener('pointerup', () => {
+  if(press && press.long){ suppressClick = true; openEditor(press.card.dataset.id); }
+  cancelPress(); endDrag();
+});
+addEventListener('pointercancel', () => { cancelPress(); endDrag(); });
  
-    function nuovoMazzo() { rest = shuffle(pool().filter(o => !usati.has(o.id))); storia = []; pos = -1; }
-    function refill() {
-      const p = pool(), ids = new Set(p.map(o => o.id));
-      rest = rest.filter(o => ids.has(o.id) && !usati.has(o.id));
-      p.forEach(o => { if (!usati.has(o.id) && !rest.some(y => y.id === o.id)) rest.splice(rnd(rest.length + 1), 0, o); });
-    }
+// La carta trascinata resta ferma nel codice pagina: si spostano le altre
+function reorder(){
+  const target = cardOf(document.elementFromPoint(drag.x, drag.y));
+  if(!target || target === drag.card) return;
+  const cards = [...$('grid').children];
+  const from = cards.indexOf(drag.card), to = cards.indexOf(target);
+  if(from < to) drag.card.before(...cards.slice(from + 1, to + 1));
+  else drag.card.after(...cards.slice(to, from));
+}
+function autoScroll(){
+  if(!drag) return;
+  const head = document.querySelector('header').offsetHeight;
+  const dir = drag.y < head + EDGE_PX ? -1 : drag.y > innerHeight - EDGE_PX ? 1 : 0;
+  if(dir){ scrollBy(0, dir * SCROLL_STEP); reorder(); }
+  requestAnimationFrame(autoScroll);
+}
+function endDrag(){
+  if(!drag) return;
+  drag.card.classList.remove('dragging'); drag = null;
+  state.order = [...$('grid').children].map(c => c.dataset.id);
+  save('order', state.order);
+}
+$('grid').addEventListener('click', e => {
+  const card = cardOf(e.target);
+  if(!card) return;
+  const game = GAMES.find(g => g.id === card.dataset.id);
+  if(sorting || suppressClick || !game.url){
+    e.preventDefault();
+    if(!sorting && !suppressClick) toast(game.title + ': in arrivo');
+    suppressClick = false;
+  }
+});
+$('grid').addEventListener('contextmenu', e => {
+  const card = cardOf(e.target);
+  if(!card) return;
+  e.preventDefault();
+  if(sorting || lastPointer !== 'mouse') return;   // sul touch ci pensa la pressione lunga
+  editing = card.dataset.id;
+  $('menu').hidden = false;
+  $('menu').style.left = Math.min(e.clientX, innerWidth - $('menu').offsetWidth - 8) + 'px';
+  $('menu').style.top = Math.min(e.clientY, innerHeight - $('menu').offsetHeight - 8) + 'px';
+});
  
-    function mostra() {
-      const c = $('card');
-      c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
-      const n = pool().length;
-      const tot = tutte().length;
-      $('gestSummary').textContent = `Gestisci le domande (${tot})`;
+// ===== Nota ed etichetta =====
+function openEditor(id, field){
+  editing = id;
+  const game = GAMES.find(g => g.id === id);
+  $('editTitle').textContent = game.title;
+  $('noteInput').value = state.notes[id] || '';
+  $('editDialog').showModal();
+  if(field) $(field).focus();
+}
+$('menu').addEventListener('click', e => { if(e.target.dataset.field) openEditor(editing, e.target.dataset.field); });
+$('editForm').addEventListener('submit', () => {
+  const note = $('noteInput').value.trim();
+  if(note) state.notes[editing] = note; else delete state.notes[editing];
+  save('notes', state.notes); renderGames();
+});
  
-      if (!n) {
-        $('cat').textContent = "Vuoto";
-        $('step').textContent = "";
-        $('q').textContent = "Nessuna domanda in questa categoria.";
-        $('hint').textContent = "Aggiungine una qui sotto.";
-      } else if (pos < 0) {
-        $('cat').textContent = "Categoria scelta";
-        $('step').textContent = "";
-        $('q').textContent = filtro === "tutte" ? "🎲 Tutte le categorie" : CATS[filtro].n;
-        $('hint').textContent = n + (n === 1 ? " domanda" : " domande");
-      } else {
-        const d = storia[pos];
-        const rimaste = rest.length + storia.length - 1 - pos; // 25/12
-        $('cat').textContent = meta(d.k).n;
-        $('step').textContent = `Domanda ${n - rimaste} di ${n}`; // 25/12: coerente con le rimaste
-        $('q').textContent = d.t;
-        $('hint').textContent = rim ? "Domande finite: rimescolate." : "💡 " + (d.custom ? "Domanda tua. " : "") + meta(d.k).h;
-      }
- 
-      const rimaste = rest.length + (pos < 0 ? 0 : storia.length - 1 - pos); // 25/12: conta solo le non uscite
-      $('cnt').textContent = rimaste === 1 ? '1 domanda rimasta' : `${rimaste} domande rimaste`; // 25/12: singolare
-      $('back').disabled = pos <= 0;
-      $('next').textContent = pos < 0 ? "▶ Via" : "Prossima domanda ▶";
-      $('desc').hidden = pos >= 0;
-    }
- 
-    function next() {
-      if (!pool().length) return;
-      rim = false;
-      if (pos + 1 < storia.length) { pos++; mostra(); return; }
-      if (!rest.length) {
-        const p = pool();
-        p.forEach(o => usati.delete(o.id));
-        rest = shuffle(p.slice());
-        const u = storia[storia.length - 1];
-        if (rest.length > 1 && u && rest[0].id === u.id) rest.push(rest.shift());
-        rim = true;
-      }
-      const d = rest.shift();
-      usati.add(d.id); storia.push(d); pos = storia.length - 1;
-      mostra(); rim = false;
-    }
- 
-    function back() { if (pos > 0) { pos--; mostra(); } }
-    const catAgg = () => filtro === "tutte" ? "libera" : filtro;
-    const aggiornaDove = () => {
-      $('dove').textContent = "Verrà aggiunta in: " + (filtro === "tutte" ? "🎲 Tutte, senza categoria" : CATS[filtro].n);
-    };
- 
-    function setFiltro(f) {
-      filtro = f; aggiornaDove();
-      document.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.f === f));
-      nuovoMazzo(); mostra();
-    }
- 
-    let eliminate = [], toastT = null;
-    function toast(on) {
-      $('toast').style.display = on ? 'flex' : 'none';
-      clearTimeout(toastT);
-      if (on) toastT = setTimeout(() => { $('toast').style.display = 'none'; eliminate = []; }, UNDO_MS);
-    }
- 
-    function nascondi(o) {
-      if (o.custom) S.custom = S.custom.filter(x => x.id !== o.id);
-      else if (!S.hidden.includes(o.t)) S.hidden.push(o.t);
-      eliminate.push(o);
-      const n = eliminate.length;
-      $('ttxt').textContent = n === 1 ? 'Domanda eliminata' : n + ' domande eliminate';
-      toast(true);
-      saveLocal(); refill(); renderGest(); mostra();
-    }
- 
-    function ripristina(o) {
-      if (o.custom) { if (!S.custom.some(x => x.id === o.id)) S.custom.push(o); }
-      else { const i = S.hidden.indexOf(o.t); if (i >= 0) S.hidden.splice(i, 1); }
-    }
- 
-    function annulla() {
-      const k = eliminate; eliminate = []; toast(false);
-      k.forEach(ripristina);
-      saveLocal(); refill(); renderGest(); mostra();
-    }
- 
-    function aggiungi() {
-      const t = $('nuova').value.trim();
-      if (t.length < 8) { $('msg').textContent = "Scrivila un po' più lunga."; return; }
-      const o = { id: nid(), k: catAgg(), t, custom: true };
-      S.custom.push(o); saveLocal();
-      $('nuova').value = '';
-      $('msg').textContent = "Aggiunta in " + meta(o.k).n + " ✓";
-      refill(); renderGest(); mostra();
-    }
- 
-    const aperti = new Set();
-    function riga(o) {
-      const r = document.createElement('div'); r.className = 'rg';
-      const s = document.createElement('span'); s.textContent = o.t;
-      if (o.custom) { const m = document.createElement('small'); m.textContent = ' (tua)'; s.appendChild(m); }
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = '✕';
-      b.setAttribute('aria-label', 'Elimina: ' + o.t); b.onclick = () => nascondi(o);
-      r.appendChild(s); r.appendChild(b); return r;
-    }
- 
-    function renderGest() {
-      const L = $('lista'); L.textContent = '';
-      const all = tutte();
-      if (!all.length) { const v = document.createElement('div'); v.className = 'vt'; v.textContent = 'Nessuna.'; L.appendChild(v); return; }
-      Object.keys(CATS).concat(['libera']).forEach(k => {
-        const items = all.filter(o => o.k === k);
-        if (!items.length) return;
-        const d = document.createElement('details'); d.open = aperti.has(k);
-        d.addEventListener('toggle', () => { d.open ? aperti.add(k) : aperti.delete(k); });
-        const s = document.createElement('summary'); s.textContent = meta(k).n + ' · ' + items.length; d.appendChild(s);
-        items.forEach(o => d.appendChild(riga(o)));
-        L.appendChild(d);
-      });
-    }
- 
-    const chips = $('chips');
-    [["tutte", "🎲 Tutte"], ...Object.entries(CATS).map(([k, c]) => [k, c.n])].forEach(([k, n]) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.f = k; b.textContent = n;
-      b.onclick = () => setFiltro(k); chips.appendChild(b);
+// ===== Filtro multiplo =====
+function renderFilter(){
+  const shown = GAMES.length - hidden.size;
+  $('filterBtn').textContent = (hidden.size ? `🔍 ${shown} di ${GAMES.length}` : '🔍 Tutti i giochi') + ' ▾';
+  const rows = [{id:'', title:'Tutti i giochi'}, ...orderedGames()].map(g => {
+    const row = el('label'), box = el('input');
+    box.type = 'checkbox';
+    box.checked = g.id ? !hidden.has(g.id) : !hidden.size;
+    box.addEventListener('change', () => {
+      if(!g.id){ hidden.clear(); if(!box.checked) GAMES.forEach(x => hidden.add(x.id)); }
+      else box.checked ? hidden.delete(g.id) : hidden.add(g.id);
+      renderGames(); renderFilter();
     });
+    row.append(box, g.title);
+    return row;
+  });
+  $('filterPanel').replaceChildren(...rows);
+}
+function showFilter(open){
+  if(open) renderFilter();
+  $('filterPanel').hidden = !open; $('filterBtn').setAttribute('aria-expanded', open);
+}
+$('filterBtn').addEventListener('click', () => showFilter($('filterPanel').hidden));
  
-    $('next').onclick = next;
-    $('back').onclick = back;
-    $('salva').onclick = aggiungi;
-    $('annulla').onclick = annulla;
-    $('card').onclick = next;
-    $('card').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } };
+$('sortBtn').addEventListener('click', () => {
+  sorting = !sorting;
+  document.body.classList.toggle('sorting', sorting);
+  $('sortBtn').classList.toggle('on', sorting);
+  $('sortBtn').textContent = sorting ? '✓ Fine' : '⇅ Sposta';
+});
  
-    renderGest();
-    setFiltro("tutte");
-  </script>
+// Chiusura di menu e filtro toccando fuori o con Esc
+document.addEventListener('pointerdown', e => {
+  if(!e.target.closest('#menu')) $('menu').hidden = true;
+  if(!e.target.closest('#filterPanel, #filterBtn')) showFilter(false);
+});
+document.addEventListener('click', e => {
+  if(e.target.closest('#menu')) $('menu').hidden = true;
+  if(e.target.closest('[data-close]')) e.target.closest('dialog').close();
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ $('menu').hidden = true; showFilter(false); } });
+ 
+// ===== Idee =====
+// 25/12/2026 · Seba (con Claude): le proprie idee si eliminano con ✕; ANNULLA le ripristina tutte.
+let removed = [], undoTimer;
+function renderIdeas(){
+  $('ideas').replaceChildren(...[...state.ideas, ...BASE_IDEAS].map((i, n) => {
+    const card = el('article', 'idea');
+    card.append(el('h3', '', i.title));
+    if(i.desc) card.append(el('p', '', i.desc));
+    if(n < state.ideas.length){
+      const x = el('button', 'del', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Elimina: ' + i.title);
+      x.addEventListener('click', e => { e.stopPropagation(); removeIdea(n); });
+      card.append(x);
+    }
+    card.addEventListener('click', () => card.classList.toggle('open'));
+    return card;
+  }));
+}
+function removeIdea(n){
+  removed.push({n, idea:state.ideas.splice(n, 1)[0]});
+  save('ideas', state.ideas); renderIdeas();
+  $('undo').firstElementChild.textContent = removed.length === 1 ? 'Idea eliminata' : removed.length + ' idee eliminate';
+  $('undo').hidden = false;
+  clearTimeout(undoTimer); undoTimer = setTimeout(() => { $('undo').hidden = true; removed = []; }, UNDO_MS);
+}
+$('undo').querySelector('button').addEventListener('click', () => {
+  while(removed.length){ const r = removed.pop(); state.ideas.splice(r.n, 0, r.idea); }
+  clearTimeout(undoTimer); $('undo').hidden = true;
+  save('ideas', state.ideas); renderIdeas();
+});
+$('addIdea').addEventListener('click', () => { $('ideaForm').reset(); $('ideaDialog').showModal(); });
+$('ideaForm').addEventListener('submit', () => {
+  state.ideas.unshift({title:$('ideaTitle').value.trim(), desc:$('ideaDesc').value.trim()});
+  save('ideas', state.ideas); renderIdeas();
+});
+ 
+renderIdeas();
+ 
+// 25/12: lettura dell'elenco dei giochi; se manca o è scritto male lo dice nella pagina
+async function loadGames(){
+  try{
+    const r = await fetch('giochi.json', {cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    GAMES = (await r.json()).filter(g => g && g.id && g.title);
+    renderGames(); renderFilter();
+  }catch{
+    $('grid').replaceChildren(el('p', 'desc', 'Non riesco a leggere giochi.json.'));
+  }
+}
+loadGames();
+</script>
 </body>
 </html>
+ 
