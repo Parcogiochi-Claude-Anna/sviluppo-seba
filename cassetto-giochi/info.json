@@ -4,7 +4,6 @@
   "data": "25/12/2026",
   "versione": "1.0",
   "stato": "in prova",
-  "coloreStato": "giallo",
   "descrizione": "I giochini di gruppo, con filtro, ordine, note ed etichette",
-  "modifica": "Nuova grafica di DomandeAGhiaccio, tasto per tornare, idee eliminabili"
+  "modifica": "Nuova grafica di DomandeAGhiaccio, idee eliminabili, etichette colorate"
 }
