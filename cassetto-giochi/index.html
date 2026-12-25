@@ -3,20 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cassetto dei Giochi</title>
+<title>🗃️ Cassetto dei Giochi 🎲</title> <!-- 25/12: emoji nella scheda del browser -->
+<script>
+// 25/12/2026 · Seba (con Claude): tema chiaro/scuro a scelta; finché non tocchi il tasto segue il dispositivo.
+const THEME_KEY='seba-giochini:theme';
+function applyTheme(t){
+  if(!t){try{t=localStorage.getItem(THEME_KEY)}catch(e){}}
+  if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t;
+  const b=document.getElementById('themeBtn');
+  if(b){b.textContent=t==='dark'?'☀️':'🌙';b.setAttribute('aria-label',t==='dark'?'Passa al tema chiaro':'Passa al tema scuro')}
+}
+applyTheme();
+addEventListener('DOMContentLoaded',()=>{
+  applyTheme();
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    try{localStorage.setItem(THEME_KEY,t)}catch(e){}
+    applyTheme(t);
+  });
+});
+addEventListener('pageshow',()=>applyTheme()); // tornando indietro riprende l'ultima scelta
+</script>
 <style>
 :root{--bg:#f6f6f7;--fg:#18181b;--mut:#65656f;--card:#fff;--line:#e4e4e7;--acc:#4f46e5;--soft:#f1f1f4}
-@media (prefers-color-scheme:dark){:root{--bg:#121214;--fg:#f4f4f5;--mut:#a1a1aa;--card:#1c1c1f;--line:#2d2d32;--acc:#818cf8;--soft:#27272a}}
+/* 25/12: tema scuro scelto dal tasto */
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121214;--fg:#f4f4f5;--mut:#a1a1aa;--card:#1c1c1f;--line:#2d2d32;--acc:#818cf8;--soft:#27272a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.4}
 .wrap{max-width:920px;margin:0 auto;padding:0 16px 48px}
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-h1{margin:0;font-size:1.3rem;width:100%}
+h1{margin:0;font-size:1.3rem;flex:1 1 calc(100% - 70px)} /* 25/12: posto per il tasto tema */
 .btn{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
 .btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #sortBtn{margin-left:auto}
-@media (min-width:720px){h1{width:auto;margin-right:8px}}
+@media (min-width:720px){h1{flex:0 0 auto;margin-right:8px}}
 #filterPanel{position:absolute;top:100%;left:0;width:min(100%,300px);max-height:65vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 10px 28px #0005}
 #filterPanel label{display:flex;gap:10px;align-items:center;padding:9px 8px;cursor:pointer}
 #filterPanel input{width:18px;height:18px;accent-color:var(--acc)}
@@ -60,6 +83,7 @@ textarea{min-height:80px;resize:vertical}
 <div class="wrap">
   <header>
     <h1>🗃️ Cassetto dei Giochi 🎲</h1>
+    <button id="themeBtn" class="btn" type="button"></button> <!-- 25/12: tasto tema -->
     <button id="filterBtn" class="btn" type="button" aria-expanded="false"></button>
     <button id="sortBtn" class="btn" type="button">⇅ Sposta</button>
     <div id="filterPanel" hidden></div>
@@ -116,7 +140,7 @@ const TOAST_MS = 2500;
 
 // ===== Dati: per collegare un gioco basta scrivere il file in "url" (es. 'taboo.html') =====
 const GAMES = [
-  {id:'dag', title:'DomandeAGhiaccio', desc:'Domande a freddo, divise per categorie', icon:'❄️', min:'2+', timer:false, tag:'Layout da rivedere', url:''},
+  {id:'dag', title:'DomandeAGhiaccio', desc:'Domande a freddo, divise per categorie', icon:'❄️', min:'2+', timer:false, tag:'Layout da rivedere', url:'domandeaghiaccio.html'}, // 25/12: gioco collegato
   {id:'bomba', title:'Passa la bomba', desc:'Dì una cosa a tema e passa il telefono, la bomba scoppia a sorpresa', icon:'💣', min:'2+', timer:true, tag:'', url:''},
   {id:'taboo', title:'Taboo', desc:'Fai indovinare la parola senza dire quelle vietate', icon:'🚫', min:'2+', timer:false, tag:'', url:''},
   {id:'headsup', title:'Heads Up!', desc:'Telefono in fronte: indovina la parola dagli indizi degli altri', icon:'⬆️', min:'2+', timer:true, tag:'Bozza', url:''},
