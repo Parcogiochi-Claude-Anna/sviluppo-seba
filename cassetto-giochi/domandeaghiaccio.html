@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>❄️ DomandeAGhiaccio</title> <!-- 25/12: emoji nella scheda -->
+<script>
+// 25/12/2026 · Seba (con Claude): tema chiaro/scuro a scelta; finché non tocchi il tasto segue il dispositivo.
+const THEME_KEY='seba-giochini:theme';
+function applyTheme(t){
+  if(!t){try{t=localStorage.getItem(THEME_KEY)}catch(e){}}
+  if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t;
+  const b=document.getElementById('themeBtn');
+  if(b){b.textContent=t==='dark'?'☀️':'🌙';b.setAttribute('aria-label',t==='dark'?'Passa al tema chiaro':'Passa al tema scuro')}
+}
+applyTheme();
+addEventListener('DOMContentLoaded',()=>{
+  applyTheme();
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    try{localStorage.setItem(THEME_KEY,t)}catch(e){}
+    applyTheme(t);
+  });
+});
+addEventListener('pageshow',()=>applyTheme()); // tornando indietro riprende l'ultima scelta
+</script>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --fg: #1d1d1b;
+      --mut: #6b6a64;
+      --card: #ffffff;
+      --line: #e3e1d9;
+      --acc: #c2410c;
+      --accfg: #ffffff;
+      --pill-bg: #eceae3;
+    }
+ 
+    /* 25/12: tema scuro scelto dal tasto */
+    :root { color-scheme: light; }
+      :root[data-theme=dark] {
+        color-scheme: dark;
+        --bg: #121214;
+        --fg: #f1efe8;
+        --mut: #9a988f;
+        --card: #1b1c20;
+        --line: #2e3038;
+        --acc: #fb923c;
+        --accfg: #1a1008;
+        --pill-bg: #26282e;
+      }
+ 
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+ 
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.45 system-ui, -apple-system, sans-serif;
+      padding: 20px 14px 48px;
+      display: flex;
+      justify-content: center;
+    }
+ 
+    .app { width: 100%; max-width: 680px; }
+ 
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+ 
+    .back-link {
+      display: inline-block;
+      color: var(--mut);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .back-link:hover { color: var(--fg); }
+ 
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+ 
+    h1 { font-size: 1.35rem; margin: 0; }
+ 
+    #cnt {
+      background: var(--pill-bg);
+      border: 1px solid var(--line);
+      color: var(--fg);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+ 
+    #desc { color: var(--mut); font-size: 0.9rem; margin: 0 0 14px; }
+ 
+    #chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+ 
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+ 
+    .chip.on {
+      background: var(--acc);
+      color: var(--accfg);
+      border-color: var(--acc);
+      font-weight: 600;
+    }
+ 
+    #card {
+      margin: 0 0 14px;
+      min-height: 240px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      animation: in .22s ease;
+    }
+ 
+    @keyframes in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+ 
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+ 
+    #cat {
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--acc);
+      font-weight: 700;
+      background: var(--pill-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+ 
+    #step { color: var(--mut); font-size: 0.82rem; }
+ 
+    #q {
+      font-size: clamp(20px, 3.2vw, 28px);
+      line-height: 1.3;
+      font-weight: 700;
+      margin: auto 0;
+      text-align: center;
+    }
+ 
+    #hint {
+      background: var(--pill-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: var(--mut);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+ 
+    .card-tip {
+      text-align: center;
+      color: var(--mut);
+      font-size: 0.76rem;
+      opacity: 0.8;
+    }
+ 
+    #bar { display: flex; gap: 10px; }
+ 
+    #bar button {
+      font: inherit;
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 600;
+    }
+ 
+    #back { flex: 0 0 28%; }
+    #bar #next { /* 25/12: corretto, il tasto restava grigio */
+      flex: 1;
+      background: var(--acc);
+      color: var(--accfg);
+      border-color: var(--acc);
+      font-weight: 700;
+    }
+ 
+    #bar button:disabled, .sm:disabled { opacity: 0.4; pointer-events: none; }
+ 
+    #toast {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 16px;
+      max-width: 652px;
+      margin: 0 auto;
+      background: var(--fg);
+      color: var(--bg);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      z-index: 20;
+    }
+ 
+    #toast button {
+      font: inherit;
+      font-weight: 700;
+      border: 0;
+      background: none;
+      color: var(--acc);
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+ 
+    #gest {
+      margin-top: 32px;
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+    }
+ 
+    #gest > summary {
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      cursor: pointer;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+ 
+    #gest[open] > summary { margin-bottom: 12px; }
+ 
+    .blk {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: grid;
+      gap: 10px;
+    }
+ 
+    .blk h3 {
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--mut);
+      margin: 0;
+    }
+ 
+    .sm {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 11px;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--fg);
+    }
+ 
+    textarea {
+      font: inherit;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 76px;
+      resize: vertical;
+    }
+ 
+    #dove { font-size: 0.8rem; color: var(--mut); }
+    #msg { font-size: 0.8rem; color: var(--acc); }
+ 
+    #lista details { border-top: 1px solid var(--line); padding: 8px 0; }
+    #lista summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; }
+ 
+    .rg {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 0.88rem;
+    }
+ 
+    .rg small { color: var(--mut); }
+    .rg button {
+      border: 0;
+      background: none;
+      color: var(--mut);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0 6px;
+    }
+ 
+    .vt { color: var(--mut); font-size: 0.85rem; }
+ 
+    #sync {
+      font-size: 0.78rem;
+      color: var(--mut);
+      text-align: center;
+      margin-top: 12px;
+    }
+ 
+    /* 25/12: dettagli presi dall'immagine del layout */
+    header { flex-wrap: wrap; }
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .nav .back-link { margin: 0; }
+    #themeBtn { font: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+    .chip.on { box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 60%, transparent); }
+    :root[data-theme=dark] #card { background: linear-gradient(160deg, #2a3442, #1b1c20 75%); border-color: #4b6075; box-shadow: 0 0 18px #4b607555; }
+    @media (min-width: 720px) {
+      .app { border: 1px solid var(--line); border-radius: 20px; padding: 20px; align-self: flex-start; }
+      #bar { justify-content: space-between; }
+      #back { flex: 0 0 auto; }
+      #next { flex: 0 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="nav"> <!-- 25/12: ritorno e tema sulla stessa riga, il titolo ha più spazio -->
+      <a href="index.html" class="back-link">← Cassetto dei Giochi</a> <!-- 25/12: nome nuovo -->
+      <button id="themeBtn" type="button"></button> <!-- 25/12: tasto tema -->
+    </div>
+ 
+    <header>
+      <h1>❄️ DomandeAGhiaccio 🧊🎲</h1>
+      <span id="cnt"></span>
+    </header>
+ 
+    <p id="desc">Scegli una categoria e pesca una domanda: ogni categoria dice come rispondere.</p>
+    <div id="chips"></div>
+ 
+    <div id="card" role="button" tabindex="0" aria-label="Prossima domanda">
+      <div class="card-top">
+        <span id="cat"></span>
+        <span id="step"></span>
+      </div>
+      <p id="q"></p>
+      <div id="hint"></div>
+      <div class="card-tip">Tocca la carta per pescare</div>
+    </div>
+ 
+    <div id="bar">
+      <button id="back" type="button">← Indietro</button>
+      <button id="next" type="button">▶ Via</button>
+    </div>
+ 
+    <div id="toast">
+      <span id="ttxt">Domanda eliminata</span>
+      <button id="annulla" type="button">ANNULLA</button>
+    </div>
+ 
+    <details id="gest">
+      <summary id="gestSummary">Gestisci le domande</summary>
+      <div class="blk">
+        <h3>Aggiungi una domanda</h3>
+        <textarea id="nuova" placeholder="Scrivi la tua domanda…"></textarea>
+        <div id="dove"></div>
+        <button class="sm" id="salva" type="button">Aggiungi domanda</button>
+        <div id="msg" role="status"></div>
+      </div>
+      <div class="blk">
+        <h3>Tutte le domande</h3>
+        <div id="lista"></div>
+      </div>
+    </details>
+ 
+    <div id="sync">Solo su questo browser.</div>
+  </div>
+ 
+  <script>
+    const UNDO_MS = 6000;
+    const CATS = {
+      porteresti: { n: "🏝️ Cosa porteresti", h: "Rispondono tutti. Vale giustificare le scelte.", q: [
+        "Vivi un anno su un'isola deserta. Puoi portare 3 oggetti (niente telefono). Quali?",
+        "Viaggio di 10 anni nello spazio: una persona che conosci, un film o libro, un cibo. Cosa porti?",
+        "Ti mandano indietro in un'epoca storica a tua scelta. Quale, e cosa porti dal presente per fare il furbo?",
+        "Apocalisse zombie: un solo oggetto di casa tua. Non vale l'ovvio.",
+        "Bagaglio a mano per un mese di viaggio: cosa c'è dentro che nessuno si aspetterebbe?",
+        "Una settimana in una grotta con 3 persone di questo tavolo. Chi scegli e perché?",
+        "Gli altri scelgono 3 oggetti che devi portare su un'isola deserta. Cosa pensi che ti facciano portare?",
+        "Puoi portare nel mondo reale un solo oggetto da un videogioco. Quale e cosa ci fai?",
+        "Hai 60 secondi per uscire di casa. Persone e animali sono già salvi. Cosa prendi?",
+        "Un oggetto che hai e che metteresti nel museo della tua vita: quale?",
+        "Ti trasferisci su Marte e puoi portare un solo cibo di casa. Quale, sapendo che finirà?",
+        "Puoi portare con te un'abilità da subito, come se l'avessi sempre avuta. Quale e quando ti serve di più?"
+      ]},
+      faresti: { n: "🤔 Cosa faresti se", h: "Prima rispondi d'istinto, poi spiega.", q: [
+        "Trovi una valigia con 50.000 € senza nome. Cosa fai nelle prime 24 ore?",
+        "Sei invisibile per un giorno. Cosa fai, e cosa non faresti mai?",
+        "Puoi mandare un messaggio al te di 15 anni fa, massimo 10 parole. Cosa scrivi?",
+        "Comandi il tuo paese per 24 ore ma solo piccole cose. Cosa cambi?",
+        "Ogni bugia che dici diventa vera per un giorno. Come ti comporti?",
+        "Sei bloccato in ascensore 3 ore con una persona inaspettata. Chi, e di cosa parlate?",
+        "Cena con una persona, vivente o no. Chi è e qual è la prima domanda?",
+        "Domani internet sparisce per un mese. Cosa fai la prima settimana?",
+        "Ti pagano un anno per imparare una cosa sola. Cosa scegli?",
+        "Puoi cancellare un'abitudine di tutta l'umanità. Quale?",
+        "Ti svegli e tutti ti conoscono come una persona famosa. Qual è la prima cosa che fai?",
+        "Per un giorno leggi i pensieri di una sola persona di questo gruppo. Chi, e cosa temi di scoprire?"
+      ]},
+      dilemmi: { n: "⚖️ Dilemmi", h: "Scegli. Poi spiega perché l'altra opzione è peggiore.", q: [
+        "Sapere sempre quando qualcuno mente, o poter mentire senza mai essere scoperto?",
+        "Rifare gli ultimi 5 anni sapendo ciò che sai ora, o vedere i prossimi 5 senza poterli cambiare?",
+        "Essere il migliore al mondo in una cosa inutile, o nella media in tutto?",
+        "Mai più film e serie, o mai più musica?",
+        "Dire sempre ciò che pensi, o non poter mai parlare male di nessuno, nemmeno in privato?",
+        "Teletrasporto solo verso posti già visitati, o volare ma solo a 10 km/h?",
+        "Avere sempre 5 minuti di anticipo, o trovare sempre posto libero (parcheggio, tavolo, posto a sedere)?",
+        "Cucinare per 10 persone un piatto che non sai fare, o lodare ogni portata di una cena orrenda?",
+        "Sapere cosa pensano gli altri di te, o cosa pensavi tu a 15 anni?",
+        "Lavorare 4 ore al giorno con stipendio medio, o 10 ore per 5 anni con stipendio altissimo e poi stop?",
+        "Vivere 5 anni dove vuoi con tutto pagato, ma senza poter tornare a casa, o restare dove sei per sempre?",
+        "Non dormire mai ma essere sempre riposato, o dormire 12 ore e avere un'energia fuori scala?"
+      ]},
+      opinioni: { n: "🔥 Opinioni forti", h: "Difendila. Gli altri possono ribattere, ma con garbo.", q: [
+        "Qual è l'opinione sul cibo per cui verresti attaccato?",
+        "Una cosa famosissima che secondo te è sopravvalutata.",
+        "Una cosa sottovalutata che tutti dovrebbero provare almeno una volta.",
+        "Una regola sociale che trovi inutile e non rispetti.",
+        "Un film, serie o gioco che tutti amano e a te ha annoiato.",
+        "Una tua piccola mania che per te è normale e per gli altri no.",
+        "Un lavoro che sembra facile ma secondo te è durissimo.",
+        "La cosa più sopravvalutata dell'essere adulti.",
+        "La tua teoria del complotto innocua preferita.",
+        "Una cosa che si fa sempre in un certo modo ma andrebbe fatta al contrario."
+      ]},
+      racconta: { n: "📖 Racconta", h: "Basta una storia breve. Nessun giudizio.", q: [
+        "Una volta hai capito di aver sbagliato strada e hai fatto finta di niente. Racconta.",
+        "La cosa più strana che hai mangiato, per sfida o per caso.",
+        "Il momento in cui ti sei sentito più fuori posto.",
+        "Un colpo di fortuna assurdo che ti è capitato.",
+        "Un oggetto a cui sei irrazionalmente affezionato.",
+        "Una cosa che da piccolo credevi vera e invece no.",
+        "Il lavoretto o la cosa più strana che hai fatto per guadagnare dei soldi.",
+        "Un consiglio ricevuto che ti ha cambiato un po' le cose.",
+        "L'ultima volta che hai riso così tanto da non riuscire a fermarti.",
+        "Una figuraccia che ora ti fa ridere."
+      ]},
+      sfide: { n: "🎯 Sfide di gruppo", h: "Tutti partecipano. Si fa al volo.", q: [
+        "Due verità e una bugia su di te. Gli altri indovinano qual è la bugia.",
+        "Ognuno dà 3 parole per descrivere la persona alla sua destra. Solo se sincere.",
+        "Al tre, tutti indicano chi sopravviverebbe meglio a un'apocalisse tra voi.",
+        "Pitch in 30 secondi: inventa un'attività da aprire qui vicino con quello che c'è sul tavolo.",
+        "Inventa uno sport usando solo oggetti sul tavolo. Regole in 30 secondi.",
+        "Al tre, tutti indicano chi sarebbe il peggior compagno di viaggio. Chi è, e perché?",
+        "Ognuno dice un talento inutile che ha. Gli altri votano il più impressionante.",
+        "Ognuno dice una parola. Insieme costruite una storia, una parola a testa, per 1 minuto."
+      ]}
+    };
+    const LIBERA = { n: "🎲 Senza categoria", h: "Nessuna regola. Risponde chi ha voglia." };
+    const meta = k => CATS[k] || LIBERA;
+    const $ = id => document.getElementById(id);
+    const nid = () => 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const hid = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return 'h' + (h >>> 0).toString(36); };
+    const rnd = n => Math.floor(Math.random() * n);
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+ 
+    const BASE = [];
+    Object.entries(CATS).forEach(([k, c]) => c.q.forEach(t => BASE.push({ id: 'b' + hid(k + t), k, t })));
+    [
+      "Se la tua vita fosse un film, che titolo avrebbe? Massimo 3 parole.",
+      "Inventa una festa nuova: cosa si festeggia e cosa si fa?",
+      "L'ultima cosa che hai cercato online e di cui ora ti stupisci?"
+    ].forEach(t => BASE.push({ id: 'b' + hid('libera' + t), k: "libera", t }));
+ 
+    const KEY = 'seba-giochini:dag';
+    let S = { custom: [], hidden: [] };
+    try {
+      const r = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (r && Array.isArray(r.custom) && Array.isArray(r.hidden)) S = r;
+    } catch (e) {}
+    S.custom = S.custom.filter(o => o && typeof o.t === 'string');
+    S.custom.forEach(o => { o.custom = true; if (!o.id) o.id = nid(); });
+ 
+    const saveLocal = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(S));
+        $('sync').textContent = "Solo su questo browser.";
+      } catch (e) {
+        $('sync').textContent = "Memoria del browser bloccata.";
+      }
+    };
+ 
+    const tutte = () => BASE.concat(S.custom).filter(o => !S.hidden.includes(o.t));
+    const pool = () => tutte().filter(o => filtro === "tutte" || o.k === filtro);
+    const usati = new Set();
+    let filtro = "tutte", rest = [], storia = [], pos = -1, rim = false;
+ 
+    function nuovoMazzo() { rest = shuffle(pool().filter(o => !usati.has(o.id))); storia = []; pos = -1; }
+    function refill() {
+      const p = pool(), ids = new Set(p.map(o => o.id));
+      rest = rest.filter(o => ids.has(o.id) && !usati.has(o.id));
+      p.forEach(o => { if (!usati.has(o.id) && !rest.some(y => y.id === o.id)) rest.splice(rnd(rest.length + 1), 0, o); });
+    }
+ 
+    function mostra() {
+      const c = $('card');
+      c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+      const n = pool().length;
+      const tot = tutte().length;
+      $('gestSummary').textContent = `Gestisci le domande (${tot})`;
+ 
+      if (!n) {
+        $('cat').textContent = "Vuoto";
+        $('step').textContent = "";
+        $('q').textContent = "Nessuna domanda in questa categoria.";
+        $('hint').textContent = "Aggiungine una qui sotto.";
+      } else if (pos < 0) {
+        $('cat').textContent = "Categoria scelta";
+        $('step').textContent = "";
+        $('q').textContent = filtro === "tutte" ? "🎲 Tutte le categorie" : CATS[filtro].n;
+        $('hint').textContent = n + (n === 1 ? " domanda" : " domande");
+      } else {
+        const d = storia[pos];
+        const rimaste = rest.length + storia.length - 1 - pos; // 25/12
+        $('cat').textContent = meta(d.k).n;
+        $('step').textContent = `Domanda ${n - rimaste} di ${n}`; // 25/12: coerente con le rimaste
+        $('q').textContent = d.t;
+        $('hint').textContent = rim ? "Domande finite: rimescolate." : "💡 " + (d.custom ? "Domanda tua. " : "") + meta(d.k).h;
+      }
+ 
+      const rimaste = rest.length + (pos < 0 ? 0 : storia.length - 1 - pos); // 25/12: conta solo le non uscite
+      $('cnt').textContent = rimaste === 1 ? '1 domanda rimasta' : `${rimaste} domande rimaste`; // 25/12: singolare
+      $('back').disabled = pos <= 0;
+      $('next').textContent = pos < 0 ? "▶ Via" : "Prossima domanda ▶";
+      $('desc').hidden = pos >= 0;
+    }
+ 
+    function next() {
+      if (!pool().length) return;
+      rim = false;
+      if (pos + 1 < storia.length) { pos++; mostra(); return; }
+      if (!rest.length) {
+        const p = pool();
+        p.forEach(o => usati.delete(o.id));
+        rest = shuffle(p.slice());
+        const u = storia[storia.length - 1];
+        if (rest.length > 1 && u && rest[0].id === u.id) rest.push(rest.shift());
+        rim = true;
+      }
+      const d = rest.shift();
+      usati.add(d.id); storia.push(d); pos = storia.length - 1;
+      mostra(); rim = false;
+    }
+ 
+    function back() { if (pos > 0) { pos--; mostra(); } }
+    const catAgg = () => filtro === "tutte" ? "libera" : filtro;
+    const aggiornaDove = () => {
+      $('dove').textContent = "Verrà aggiunta in: " + (filtro === "tutte" ? "🎲 Tutte, senza categoria" : CATS[filtro].n);
+    };
+ 
+    function setFiltro(f) {
+      filtro = f; aggiornaDove();
+      document.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+      nuovoMazzo(); mostra();
+    }
+ 
+    let eliminate = [], toastT = null;
+    function toast(on) {
+      $('toast').style.display = on ? 'flex' : 'none';
+      clearTimeout(toastT);
+      if (on) toastT = setTimeout(() => { $('toast').style.display = 'none'; eliminate = []; }, UNDO_MS);
+    }
+ 
+    function nascondi(o) {
+      if (o.custom) S.custom = S.custom.filter(x => x.id !== o.id);
+      else if (!S.hidden.includes(o.t)) S.hidden.push(o.t);
+      eliminate.push(o);
+      const n = eliminate.length;
+      $('ttxt').textContent = n === 1 ? 'Domanda eliminata' : n + ' domande eliminate';
+      toast(true);
+      saveLocal(); refill(); renderGest(); mostra();
+    }
+ 
+    function ripristina(o) {
+      if (o.custom) { if (!S.custom.some(x => x.id === o.id)) S.custom.push(o); }
+      else { const i = S.hidden.indexOf(o.t); if (i >= 0) S.hidden.splice(i, 1); }
+    }
+ 
+    function annulla() {
+      const k = eliminate; eliminate = []; toast(false);
+      k.forEach(ripristina);
+      saveLocal(); refill(); renderGest(); mostra();
+    }
+ 
+    function aggiungi() {
+      const t = $('nuova').value.trim();
+      if (t.length < 8) { $('msg').textContent = "Scrivila un po' più lunga."; return; }
+      const o = { id: nid(), k: catAgg(), t, custom: true };
+      S.custom.push(o); saveLocal();
+      $('nuova').value = '';
+      $('msg').textContent = "Aggiunta in " + meta(o.k).n + " ✓";
+      refill(); renderGest(); mostra();
+    }
+ 
+    const aperti = new Set();
+    function riga(o) {
+      const r = document.createElement('div'); r.className = 'rg';
+      const s = document.createElement('span'); s.textContent = o.t;
+      if (o.custom) { const m = document.createElement('small'); m.textContent = ' (tua)'; s.appendChild(m); }
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '✕';
+      b.setAttribute('aria-label', 'Elimina: ' + o.t); b.onclick = () => nascondi(o);
+      r.appendChild(s); r.appendChild(b); return r;
+    }
+ 
+    function renderGest() {
+      const L = $('lista'); L.textContent = '';
+      const all = tutte();
+      if (!all.length) { const v = document.createElement('div'); v.className = 'vt'; v.textContent = 'Nessuna.'; L.appendChild(v); return; }
+      Object.keys(CATS).concat(['libera']).forEach(k => {
+        const items = all.filter(o => o.k === k);
+        if (!items.length) return;
+        const d = document.createElement('details'); d.open = aperti.has(k);
+        d.addEventListener('toggle', () => { d.open ? aperti.add(k) : aperti.delete(k); });
+        const s = document.createElement('summary'); s.textContent = meta(k).n + ' · ' + items.length; d.appendChild(s);
+        items.forEach(o => d.appendChild(riga(o)));
+        L.appendChild(d);
+      });
+    }
+ 
+    const chips = $('chips');
+    [["tutte", "🎲 Tutte"], ...Object.entries(CATS).map(([k, c]) => [k, c.n])].forEach(([k, n]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.f = k; b.textContent = n;
+      b.onclick = () => setFiltro(k); chips.appendChild(b);
+    });
+ 
+    $('next').onclick = next;
+    $('back').onclick = back;
+    $('salva').onclick = aggiungi;
+    $('annulla').onclick = annulla;
+    $('card').onclick = next;
+    $('card').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } };
+ 
+    renderGest();
+    setFiltro("tutte");
+  </script>
+</body>
+</html>
