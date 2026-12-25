@@ -77,6 +77,12 @@ textarea{min-height:80px;resize:vertical}
 #menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--fg);padding:8px 12px;border-radius:8px;cursor:pointer}
 #menu button:hover{background:var(--soft)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.85rem;white-space:nowrap;z-index:60}
+/* 25/12: eliminazione idee */
+.idea{position:relative}
+.idea h3{padding-right:28px}
+.del{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--mut);font-size:1rem;padding:8px;cursor:pointer}
+#undo{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.85rem;white-space:nowrap;z-index:60}
+#undo button{border:0;background:none;color:inherit;font-weight:700;cursor:pointer;padding:6px}
 </style>
 </head>
 <body>
@@ -97,12 +103,12 @@ textarea{min-height:80px;resize:vertical}
     <section id="ideas" class="ideas"></section>
   </main>
 </div>
-
+ 
 <div id="menu" hidden>
   <button type="button" data-field="noteInput">✏️ Annota</button>
   <button type="button" data-field="tagInput">🏷️ Etichetta</button>
 </div>
-
+ 
 <dialog id="editDialog">
   <form method="dialog" id="editForm">
     <h2 id="editTitle"></h2><br>
@@ -114,7 +120,7 @@ textarea{min-height:80px;resize:vertical}
     </div>
   </form>
 </dialog>
-
+ 
 <dialog id="ideaDialog">
   <form method="dialog" id="ideaForm">
     <h2>Nuova idea</h2><br>
@@ -126,9 +132,10 @@ textarea{min-height:80px;resize:vertical}
     </div>
   </form>
 </dialog>
-
+ 
 <div id="toast" role="status" hidden></div>
-
+<div id="undo" role="status" hidden><span></span><button type="button">ANNULLA</button></div> <!-- 25/12 -->
+ 
 <script>
 // ===== Impostazioni =====
 const PREFIX = 'seba-giochini:';
@@ -137,7 +144,8 @@ const MOVE_PX = 10;       // oltre questo spostamento è uno scorrimento
 const EDGE_PX = 70;       // bordo che fa scorrere la pagina mentre sposti
 const SCROLL_STEP = 12;
 const TOAST_MS = 2500;
-
+const UNDO_MS = 6000;     // 25/12: tempo per annullare l'eliminazione di un'idea
+ 
 // ===== Dati: per collegare un gioco basta scrivere il file in "url" (es. 'taboo.html') =====
 const GAMES = [
   {id:'dag', title:'DomandeAGhiaccio', desc:'Domande a freddo, divise per categorie', icon:'❄️', min:'2+', timer:false, tag:'Layout da rivedere', url:'domandeaghiaccio.html'}, // 25/12: gioco collegato
@@ -152,7 +160,7 @@ const BASE_IDEAS = [
   {title:'🕵️ Impostore', desc:'Tutti ricevono in segreto la stessa parola tranne uno, che ne ha una simile. Si fanno domande a giro per smascherarlo.'},
   {title:'⚡ Duello di riflessi', desc:'Schermo diviso in due: vince chi tocca per primo quando diventa verde.'}
 ];
-
+ 
 // ===== Stato salvato nel browser =====
 const $ = id => document.getElementById(id);
 function load(key, fallback){
@@ -169,7 +177,7 @@ function save(key, value){
 const state = {order:load('order', []), notes:load('notes', {}), tags:load('tags', {}), ideas:load('ideas', [])};
 const hidden = new Set();   // filtro: vale finché la pagina resta aperta
 let sorting = false, editing = null, toastTimer;
-
+ 
 function toast(text){
   $('toast').textContent = text; $('toast').hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, TOAST_MS);
@@ -185,7 +193,7 @@ function orderedGames(){
   return [...new Set([...saved, ...GAMES])];
 }
 const tagOf = g => state.tags[g.id] ?? g.tag;
-
+ 
 // ===== Giochi =====
 function renderGames(){
   $('grid').replaceChildren(...orderedGames().map(g => {
@@ -204,12 +212,12 @@ function renderGames(){
     return card;
   }));
 }
-
+ 
 // 25/12/2026 · Seba (con Claude): gesti unici per dito e mouse (pointer events),
 // perché il trascinamento HTML5 sul telefono è inaffidabile.
 let press = null, drag = null, suppressClick = false, lastPointer = 'mouse';
 const cardOf = node => node && node.closest ? node.closest('.card') : null;
-
+ 
 function cancelPress(){
   if(!press) return;
   clearTimeout(press.timer); press.card.classList.remove('held'); press = null;
@@ -237,7 +245,7 @@ addEventListener('pointerup', () => {
   cancelPress(); endDrag();
 });
 addEventListener('pointercancel', () => { cancelPress(); endDrag(); });
-
+ 
 // La carta trascinata resta ferma nel codice pagina: si spostano le altre
 function reorder(){
   const target = cardOf(document.elementFromPoint(drag.x, drag.y));
@@ -280,7 +288,7 @@ $('grid').addEventListener('contextmenu', e => {
   $('menu').style.left = Math.min(e.clientX, innerWidth - $('menu').offsetWidth - 8) + 'px';
   $('menu').style.top = Math.min(e.clientY, innerHeight - $('menu').offsetHeight - 8) + 'px';
 });
-
+ 
 // ===== Nota ed etichetta =====
 function openEditor(id, field){
   editing = id;
@@ -298,7 +306,7 @@ $('editForm').addEventListener('submit', () => {
   state.tags[editing] = $('tagInput').value.trim();
   save('notes', state.notes); save('tags', state.tags); renderGames();
 });
-
+ 
 // ===== Filtro multiplo =====
 function renderFilter(){
   const shown = GAMES.length - hidden.size;
@@ -322,14 +330,14 @@ function showFilter(open){
   $('filterPanel').hidden = !open; $('filterBtn').setAttribute('aria-expanded', open);
 }
 $('filterBtn').addEventListener('click', () => showFilter($('filterPanel').hidden));
-
+ 
 $('sortBtn').addEventListener('click', () => {
   sorting = !sorting;
   document.body.classList.toggle('sorting', sorting);
   $('sortBtn').classList.toggle('on', sorting);
   $('sortBtn').textContent = sorting ? '✓ Fine' : '⇅ Sposta';
 });
-
+ 
 // Chiusura di menu e filtro toccando fuori o con Esc
 document.addEventListener('pointerdown', e => {
   if(!e.target.closest('#menu')) $('menu').hidden = true;
@@ -340,24 +348,44 @@ document.addEventListener('click', e => {
   if(e.target.closest('[data-close]')) e.target.closest('dialog').close();
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ $('menu').hidden = true; showFilter(false); } });
-
+ 
 // ===== Idee =====
+// 25/12/2026 · Seba (con Claude): le proprie idee si eliminano con ✕; ANNULLA le ripristina tutte.
+let removed = [], undoTimer;
 function renderIdeas(){
-  $('ideas').replaceChildren(...[...state.ideas, ...BASE_IDEAS].map(i => {
+  $('ideas').replaceChildren(...[...state.ideas, ...BASE_IDEAS].map((i, n) => {
     const card = el('article', 'idea');
     card.append(el('h3', '', i.title));
     if(i.desc) card.append(el('p', '', i.desc));
+    if(n < state.ideas.length){
+      const x = el('button', 'del', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Elimina: ' + i.title);
+      x.addEventListener('click', e => { e.stopPropagation(); removeIdea(n); });
+      card.append(x);
+    }
     card.addEventListener('click', () => card.classList.toggle('open'));
     return card;
   }));
 }
+function removeIdea(n){
+  removed.push({n, idea:state.ideas.splice(n, 1)[0]});
+  save('ideas', state.ideas); renderIdeas();
+  $('undo').firstElementChild.textContent = removed.length === 1 ? 'Idea eliminata' : removed.length + ' idee eliminate';
+  $('undo').hidden = false;
+  clearTimeout(undoTimer); undoTimer = setTimeout(() => { $('undo').hidden = true; removed = []; }, UNDO_MS);
+}
+$('undo').querySelector('button').addEventListener('click', () => {
+  while(removed.length){ const r = removed.pop(); state.ideas.splice(r.n, 0, r.idea); }
+  clearTimeout(undoTimer); $('undo').hidden = true;
+  save('ideas', state.ideas); renderIdeas();
+});
 $('addIdea').addEventListener('click', () => { $('ideaForm').reset(); $('ideaDialog').showModal(); });
 $('ideaForm').addEventListener('submit', () => {
   state.ideas.unshift({title:$('ideaTitle').value.trim(), desc:$('ideaDesc').value.trim()});
   save('ideas', state.ideas); renderIdeas();
 });
-
+ 
 renderGames(); renderFilter(); renderIdeas();
 </script>
 </body>
 </html>
+ 
