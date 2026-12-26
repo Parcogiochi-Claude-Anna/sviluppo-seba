@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 26/12/2026 · Seba: scheda del gioco, letta dalla pagina principale. Cambia solo il testo in content="..." -->
+<meta name="gioco:id" content="taboo">
+<meta name="gioco:titolo" content="Taboo">
+<meta name="gioco:descrizione" content="Fai indovinare la parola senza dire quelle vietate">
+<meta name="gioco:icona" content="🚫">
+<meta name="gioco:giocatori" content="2+">
+<meta name="gioco:timer" content="no">
+<meta name="gioco:etichetta" content="In prova">
+<meta name="gioco:colore" content="#ff7a1a">
+<title>🚫 Taboo</title>
+<script>
+// 26/12/2026 · Seba (con Claude): tema chiaro/scuro condiviso con il Cassetto dei Giochi.
+const THEME_KEY='cassetto-giochi:theme';
+function applyTheme(t){
+  if(!t){try{t=localStorage.getItem(THEME_KEY)}catch(e){}}
+  if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t;
+  const b=document.getElementById('themeBtn');
+  if(b){b.textContent=t==='dark'?'☀️':'🌙';b.setAttribute('aria-label',t==='dark'?'Passa al tema chiaro':'Passa al tema scuro')}
+}
+applyTheme();
+addEventListener('DOMContentLoaded',()=>{
+  applyTheme();
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    try{localStorage.setItem(THEME_KEY,t)}catch(e){}
+    applyTheme(t);
+  });
+});
+addEventListener('pageshow',()=>applyTheme());
+</script>
+<style>
+/* 26/12: colori del layout di Gemini, tema scelto dal tasto */
+:root{color-scheme:light;--bg:#f6f8fa;--fg:#1f2328;--mut:#656d76;--card:#fff;--line:#d0d7de;--acc:#e65100;--accfg:#fff;--no:#cf222e;--nobg:#ffebe9;--yes:#1a7f37;--yesbg:#dafbe1;--pill:#eff2f5;--toacc:#ffa657}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1117;--fg:#f0f6fc;--mut:#8b949e;--card:#161b22;--line:#30363d;--acc:#ff7a1a;--accfg:#0d1117;--no:#f85149;--nobg:#f8514926;--yes:#3fb950;--yesbg:#3fb95026;--pill:#21262d;--toacc:#b84500}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif;padding:12px 14px 90px}
+.app{max-width:540px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.back{color:var(--mut);text-decoration:none;font-size:14px;padding:8px 0}
+#themeBtn{min-width:44px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+h1{font-size:21px;font-weight:800;margin:0}
+.pills{display:flex;align-items:center;gap:6px}
+.pills button,#cnt{height:40px;min-width:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--pill);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#cnt{color:var(--mut)}
+#tbtn{color:var(--acc);border-color:var(--acc)}
+#tbtn.pau{border-style:dashed}
+#tbtn.low,#tbtn.fine{color:var(--no);border-color:var(--no);background:var(--nobg)}
+#tpan{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 0 12px}
+#tpan button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--pill);font-weight:700}
+#tpan #tgo{width:auto;padding:0 16px;border-radius:999px;background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+#dur{width:70px;height:44px;text-align:center;font:inherit;font-size:18px;font-weight:700;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+#tmsg{text-align:center;color:var(--no);font-weight:700;margin:0 0 10px}
+.box,.blk{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px;margin-bottom:12px}
+.box{text-align:center}
+.box h2{font-size:17px;margin:0 0 4px}
+.box p{color:var(--mut);font-size:14px;margin:0 0 14px}
+.main{display:block;width:100%;font-size:19px;font-weight:800;padding:18px;border-radius:16px;border:0;background:var(--acc);color:var(--accfg)!important}
+.main:disabled,.sm:disabled{opacity:.4}
+#vmsg{color:var(--mut);font-size:13px;margin-top:8px}
+#vmsg:empty{display:none}
+#face{box-shadow:0 0 18px color-mix(in srgb,var(--acc) 30%,transparent);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.lab{display:table;margin:0 auto;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:4px 12px}
+#word{font-size:clamp(30px,9vw,40px);line-height:1.1;font-weight:800;text-align:center;color:var(--acc);margin:10px 0 14px;overflow-wrap:anywhere}
+.ban{text-align:center;background:var(--nobg);color:var(--no);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:7px;border-radius:12px;margin-bottom:8px}
+#vlist{display:flex;flex-direction:column;gap:6px}
+#vlist div{text-align:center;background:var(--pill);border:1px solid var(--line);border-radius:12px;font-size:clamp(17px,5vw,20px);font-weight:600;padding:8px;overflow-wrap:anywhere}
+#hint{color:var(--mut);font-size:12px;text-align:center;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+#bar{display:grid;grid-template-columns:1fr 1.8fr;gap:10px}
+#bar button,#fr{border-radius:16px;padding:17px 12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+#bar #ok{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+#fr{display:block;width:100%;margin-top:14px;padding:13px;color:var(--mut)}
+#res .box h2{font-size:22px;margin-bottom:14px}
+#res .blk{text-align:left;border-radius:16px;padding:12px 14px}
+#res .yes{background:var(--yesbg)}
+#res .no{background:var(--nobg)}
+#res h3{font-size:13px;text-transform:uppercase;margin:0 0 4px}
+#res .yes h3{color:var(--yes)} /* 26/12: titolo verde */
+#res .no h3{color:var(--no)} /* 26/12: titolo rosso */
+#res .it{padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#toast{position:fixed;left:14px;right:14px;bottom:16px;max-width:512px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;gap:12px;font-size:14px;z-index:5}
+#toast button{font-weight:700;border:0;background:none;color:var(--toacc);padding:8px}
+#gest{margin-top:28px}
+#gest>summary{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-weight:600;font-size:15px;cursor:pointer}
+#gest[open]>summary{margin-bottom:12px}
+.blk{display:grid;gap:10px;border-radius:16px}
+.blk h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0}
+.in{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--pill);color:var(--fg)}
+.sm{font-weight:600;border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--pill)}
+#msg{font-size:13px;color:var(--acc)}
+#lista summary{cursor:pointer;font-size:14px;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.row small,.vt{color:var(--mut)}
+.row button{border:0;background:none;color:var(--mut);font-size:18px;padding:8px 10px}
+#sync{font-size:12px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="nav">
+  <a class="back" href="index.html">← Cassetto dei Giochi</a> <!-- 26/12: torna al Cassetto, non alla home del repository -->
+  <button id="themeBtn" type="button"></button>
+</div>
+<header>
+  <h1>🚫 Taboo</h1>
+  <div class="pills">
+    <button id="tbtn" type="button">⏱️ Attiva timer</button>
+    <button id="tpause" type="button" hidden aria-label="Pausa">⏸</button>
+    <button id="tx" type="button" hidden aria-label="Spegni il timer">✕</button>
+    <span id="cnt"></span>
+  </div>
+</header>
+<div id="tpan" hidden>
+  <button id="dm" type="button" aria-label="Meno tempo">−</button>
+  <input id="dur" type="number" inputmode="numeric" min="10" max="600" step="10" aria-label="Durata del timer in secondi">
+  <button id="dp" type="button" aria-label="Più tempo">+</button>
+  <button id="tgo" type="button">▶ Avvia</button>
+</div>
+<div id="tmsg" role="status" hidden>⏰ Tempo scaduto</div>
+
+<div id="idle" class="box">
+  <h2>Fai indovinare la parola!</h2>
+  <p>Dai indizi senza dire la parola né quelle vietate.</p>
+  <button id="via" class="main" type="button">▶ Via</button>
+  <div id="vmsg"></div>
+</div>
+
+<div id="play" hidden>
+  <div id="face" class="box">
+    <div class="lab">★ Da far indovinare</div>
+    <div id="word"></div>
+    <div class="ban">🚫 Non puoi dire</div>
+    <div id="vlist"></div>
+    <div id="hint"></div>
+  </div>
+  <div id="bar"><button id="skip" type="button">⏭ Salta</button><button id="ok" type="button">✓ Indovinata!</button></div>
+  <button id="fr" type="button">⏹ Fine round</button>
+</div>
+
+<div id="res" hidden>
+  <div class="box">
+    <h2>🎉 Round finito!</h2>
+    <div class="blk yes"><h3 id="gh"></h3><div id="gl"></div></div>
+    <div class="blk no"><h3 id="sh"></h3><div id="sl"></div></div>
+    <button id="again" class="main" type="button">▶ Nuovo round</button>
+  </div>
+</div>
+
+<div id="toast"><span id="ttxt">Carta eliminata</span><button id="annulla" type="button">ANNULLA</button></div>
+
+<details id="gest">
+  <summary>Gestisci le carte</summary>
+  <div class="blk">
+    <h3>Aggiungi una carta</h3>
+    <input class="in" id="nw" placeholder="Parola da indovinare (es. Pizza)" maxlength="30" autocomplete="off">
+    <input class="in" id="nv1" placeholder="Vietata 1" maxlength="30" autocomplete="off">
+    <input class="in" id="nv2" placeholder="Vietata 2" maxlength="30" autocomplete="off">
+    <input class="in" id="nv3" placeholder="Vietata 3" maxlength="30" autocomplete="off">
+    <input class="in" id="nv4" placeholder="Vietata 4 (facoltativa)" maxlength="30" autocomplete="off">
+    <input class="in" id="nv5" placeholder="Vietata 5 (facoltativa)" maxlength="30" autocomplete="off">
+    <button class="sm" id="salva" type="button">Aggiungi carta</button>
+    <div id="msg" role="status"></div>
+  </div>
+  <div class="blk">
+    <h3>Tutte le carte</h3>
+    <div id="lista"></div>
+  </div>
+</details>
+<div id="sync">Solo su questo browser.</div>
+</div>
+
+<script>
+/* Valori di comportamento, modificabili qui */
+const DUR_DEF=60, DUR_MIN=10, DUR_MAX=600, DUR_STEP=10; // secondi del timer facoltativo
+const TIMER_SUONA=true;    // beep a fine tempo (nessuna vibrazione)
+const TICK_MS=250;         // aggiornamento del timer
+const WARN_S=10;           // 26/12: ultimi secondi, il timer diventa rosso
+const UNDO_MS=6000;        // durata del tasto ANNULLA
+const NMIN=3, NMAX=5;      // parole vietate per carta
+
+/* Carte di base: [parola, vietata1, ..., vietata5] */
+const BASE_RAW=[
+ ["Pizza","Forno","Mozzarella","Pomodoro","Napoli","Margherita"],
+ ["Gelato","Freddo","Cono","Estate","Gusto","Panna"],
+ ["Aeroporto","Aereo","Volo","Valigia","Decollo","Passaporto"],
+ ["Ombrello","Pioggia","Bagnato","Aprire","Manico","Riparo"],
+ ["Smartphone","Telefono","Chiamare","Schermo","App","Cellulare"],
+ ["Compleanno","Torta","Candeline","Regalo","Anni","Festa"],
+ ["Vacanza","Mare","Ferie","Viaggio","Estate","Relax"],
+ ["Calcio","Pallone","Gol","Squadra","Partita","Stadio"],
+ ["Chitarra","Corde","Suonare","Rock","Musica","Accordo"],
+ ["Cinema","Film","Popcorn","Schermo","Sala","Biglietto"],
+ ["Biblioteca","Libri","Prestito","Silenzio","Leggere","Scaffali"],
+ ["Dentista","Denti","Trapano","Carie","Bocca","Studio"],
+ ["Bicicletta","Pedali","Ruote","Manubrio","Pedalare","Sella"],
+ ["Caffè","Tazzina","Bar","Caffeina","Moka","Svegliarsi"],
+ ["Matrimonio","Sposa","Sposo","Anello","Chiesa","Nozze"],
+ ["Supermercato","Spesa","Carrello","Cassa","Prodotti","Negozio"],
+ ["Palestra","Allenamento","Pesi","Muscoli","Sudore","Abbonamento"],
+ ["Spiaggia","Mare","Sabbia","Ombrellone","Costume","Sole"],
+ ["Parrucchiere","Capelli","Taglio","Forbici","Pettine","Asciugacapelli"],
+ ["Montagna","Neve","Alpi","Escursione","Vetta","Sci"],
+ ["Natale","Albero","Regali","Babbo","Dicembre","Presepe"],
+ ["Scuola","Studente","Professore","Classe","Compiti","Banco"],
+ ["Ascensore","Piano","Salire","Scendere","Pulsante","Porte"],
+ ["Cioccolato","Dolce","Cacao","Fondente","Tavoletta","Marrone"],
+ ["Treno","Binari","Stazione","Biglietto","Vagone","Locomotiva"],
+ ["Sveglia","Mattina","Dormire","Suonare","Ora","Letto"],
+ ["Videogioco","Console","Giocare","Joystick","Livello","Schermo"],
+ ["Ristorante","Cena","Cameriere","Menù","Tavolo","Mangiare"],
+ ["Pirata","Mare","Tesoro","Nave","Bandiera","Uncino"],
+ ["Vampiro","Sangue","Denti","Dracula","Notte","Pipistrello"],
+ ["Dinosauro","Estinto","Giurassico","Preistoria","Fossile","T-Rex"],
+ ["Karaoke","Cantare","Microfono","Testo","Canzone","Bar"],
+ ["Frigorifero","Freddo","Cibo","Cucina","Ghiaccio","Elettrodomestico"],
+ ["Autostrada","Casello","Macchina","Corsia","Pedaggio","Velocità"],
+ ["Lavatrice","Panni","Bucato","Sporco","Detersivo","Lavare"],
+ ["Orologio","Ore","Polso","Lancette","Tempo","Minuti"],
+ ["Specchio","Riflesso","Guardarsi","Vetro","Bagno","Faccia"],
+ ["Occhiali","Vista","Lenti","Naso","Sole","Vedere"],
+ ["Hamburger","Panino","Carne","Patatine","Fast food","Manzo"],
+ ["Cuffie","Musica","Orecchie","Ascoltare","Bluetooth","Audio"],
+ ["Valigia","Viaggio","Vestiti","Bagaglio","Partire","Ruote"],
+ ["Pigiama","Notte","Dormire","Letto","Vestito","Comodo"],
+ ["Pasta","Spaghetti","Sugo","Italiana","Bollire","Pomodoro"],
+ ["Fantasma","Spirito","Lenzuolo","Paura","Morto","Halloween"],
+ ["Tatuaggio","Pelle","Inchiostro","Disegno","Ago","Permanente"]
+];
+
+const $=i=>document.getElementById(i);
+const nid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hid=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36)};
+const norm=s=>String(s).trim().replace(/\s+/g,' ');
+const low=s=>String(s).toLowerCase();
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+const BASE=BASE_RAW.map(([w,...v])=>({id:'b'+hid(low(w)),w,v,t:low(w)}));
+
+/* Stato salvato nel browser (26/12: niente database dell'artefatto) */
+const KEY='cassetto-giochi:taboo';
+const okCard=o=>o&&typeof o.w==='string'&&o.w&&Array.isArray(o.v)&&o.v.length>=NMIN;
+const mkC=o=>({id:String(o.id||nid()),w:String(o.w),v:o.v.map(String),t:low(o.w),custom:true});
+let S={custom:[],hidden:[],dur:DUR_DEF};
+try{
+  const r=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(r&&Array.isArray(r.custom)&&Array.isArray(r.hidden)){
+    S.custom=r.custom;S.hidden=r.hidden;
+    const d=Math.round(+r.dur);if(d>=DUR_MIN&&d<=DUR_MAX)S.dur=d;
+  }
+}catch(e){}
+S.custom=S.custom.filter(okCard).map(mkC);
+S.hidden=S.hidden.map(String);
+const saveLocal=()=>{
+  try{
+    localStorage.setItem(KEY,JSON.stringify({custom:S.custom.map(({id,w,v})=>({id,w,v})),hidden:S.hidden,dur:S.dur}));
+    $('sync').textContent='Solo su questo browser.';
+  }catch(e){$('sync').textContent='Memoria del browser bloccata: le modifiche non restano.'} // 26/12: avviso
+};
+
+/* Mazzo: una carta alla volta. Indovinata = esce dal mazzo, Salta = torna in fondo. */
+const visibili=()=>BASE.filter(o=>!S.hidden.includes(o.t)).concat(S.custom);
+let deck=[],cur=null,rim=false,last=null,ph='idle';
+const inU=new Set(); // carte del giro in corso (anche quelle già indovinate)
+const casuale=()=>Math.floor(Math.random()*(deck.length+1));
+function nuovoMazzo(){
+  deck=shuffle(visibili());
+  inU.clear();deck.forEach(o=>inU.add(o.id));
+  if(deck.length>1&&last&&deck[0].id===last)deck.push(deck.shift());
+}
+function refill(){
+  const p=visibili(),ids=new Set(p.map(o=>o.id));
+  deck=deck.filter(o=>ids.has(o.id));
+  [...inU].forEach(i=>{if(!ids.has(i))inU.delete(i)});
+  p.forEach(o=>{
+    if(!inU.has(o.id)){inU.add(o.id);if(!(cur&&cur.id===o.id))deck.splice(casuale(),0,o)}
+  });
+  if(ph==='run'&&cur&&!ids.has(cur.id))next(); // 26/12: se elimini la carta sul tavolo, passa alla successiva
+}
+
+/* Schermo acceso durante il round (26/12). Dove il browser non lo permette, non succede nulla. */
+let lock=null,lockBusy=false;
+async function tieniAcceso(){
+  if(lock||lockBusy||ph!=='run'||!navigator.wakeLock||document.visibilityState!=='visible')return;
+  lockBusy=true;
+  try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}catch(e){}
+  lockBusy=false;
+  if(ph!=='run')lasciaSpegnere();
+}
+function lasciaSpegnere(){if(lock){lock.release().catch(()=>{});lock=null}}
+document.addEventListener('visibilitychange',tieniAcceso);
+
+/* Round */
+let gu=[],sk=new Map(); // riepilogo del round: indovinate e non indovinate
+function via(){
+  if(ph==='run'||!visibili().length)return false;
+  gu=[];sk=new Map();
+  ph='run';next();tieniAcceso();
+  return ph==='run';
+}
+function next(){
+  rim=false;
+  if(!deck.length){const c=cur;nuovoMazzo();rim=!!c&&deck.length>0}
+  cur=deck.shift()||null;
+  if(cur)last=cur.id;
+  if(!cur){fineRound();return}
+  vista();rim=false;
+}
+function indovinata(){if(ph==='run'&&cur){gu.push(cur.w);sk.delete(cur.id);next()}}
+function salta(){if(ph==='run'&&cur){sk.set(cur.id,cur.w);deck.push(cur);next()}}
+function fineRound(){
+  ph='end';lasciaSpegnere();tClear();
+  if(cur){sk.set(cur.id,cur.w);if(visibili().some(o=>o.id===cur.id))deck.unshift(cur)}
+  cur=null;rim=false;
+  vista();
+}
+function nuovoRound(){ph='idle';vista()}
+function elenco(box,head,tit,arr){
+  head.textContent=tit+' · '+arr.length;box.textContent='';
+  if(!arr.length){const v=document.createElement('div');v.className='vt';v.textContent='Nessuna.';box.appendChild(v);return}
+  arr.forEach(w=>{const d=document.createElement('div');d.className='it';d.textContent=w;box.appendChild(d)});
+}
+
+/* Vista */
+function vista(){
+  const run=ph==='run'&&cur,end=ph==='end';
+  $('idle').hidden=!!run||end;$('play').hidden=!run;$('res').hidden=!end;
+  if(end){elenco($('gl'),$('gh'),'✓ Indovinate',gu);elenco($('sl'),$('sh'),'✗ Non indovinate',[...sk.values()])}
+  const n=visibili().length;
+  $('cnt').textContent=run?(deck.length+1)+' rimaste':n+(n===1?' carta':' carte');
+  if(run){
+    $('word').textContent=cur.w;
+    const l=$('vlist');l.textContent='';
+    cur.v.forEach(x=>{const d=document.createElement('div');d.textContent=x;l.appendChild(d)});
+    $('hint').textContent=rim?'Mazzo finito: rimescolato.':'Carta '+Math.max(1,n-deck.length)+' di '+n+(cur.custom?' · tua':'');
+  }else if(!end){
+    $('via').disabled=!n;
+    $('vmsg').textContent=n?'':'Nessuna carta disponibile. Aggiungine una qui sotto.';
+  }
+  renderTimer();
+}
+
+/* Timer facoltativo: attiva, pausa, riprendi, spegni */
+let tm='off',tEnd=0,tLeft=0,tInt=null,ctx=null,panel=false;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function renderTimer(){
+  const b=$('tbtn');
+  const s=tm==='run'?Math.max(0,Math.ceil((tEnd-Date.now())/1000)):Math.ceil(tLeft/1000);
+  b.className=tm==='pause'?'pau':tm==='done'?'fine':tm==='run'&&s<=WARN_S?'low':'';
+  b.textContent=tm==='off'?'⏱️ Attiva timer':tm==='done'?'0:00':fmt(s);
+  b.setAttribute('aria-label',tm==='off'?'Attiva il timer facoltativo':'Tempo rimasto');
+  const p=$('tpause');p.hidden=!(tm==='run'||tm==='pause');
+  p.textContent=tm==='pause'?'▶':'⏸';p.setAttribute('aria-label',tm==='pause'?'Riprendi':'Pausa');
+  $('tx').hidden=!(tm==='pause'||tm==='done');
+  $('tmsg').hidden=tm!=='done';
+  $('tpan').hidden=!(panel&&tm==='off');
+  $('tgo').textContent=ph==='run'?'▶ Avvia':'▶ Via col timer';
+  if(document.activeElement!==$('dur'))$('dur').value=S.dur;
+}
+function tClear(){clearInterval(tInt);tm='off';renderTimer()}
+function tAvvia(){
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.resume)ctx.resume()}catch(e){ctx=null}
+  if(ph!=='run'&&!via())return;
+  clearInterval(tInt);
+  tEnd=Date.now()+S.dur*1000;tm='run';panel=false;
+  tInt=setInterval(tick,TICK_MS);renderTimer();
+}
+function tick(){
+  if(tEnd-Date.now()>0){renderTimer();return}
+  clearInterval(tInt);tm='done';
+  if(TIMER_SUONA&&ctx)try{[0,.3,.6].forEach(d=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.18)})}catch(e){}
+  renderTimer();
+}
+function tPausa(){
+  if(tm==='run'){clearInterval(tInt);tLeft=Math.max(0,tEnd-Date.now());tm='pause'}
+  else if(tm==='pause'){tEnd=Date.now()+tLeft;tm='run';clearInterval(tInt);tInt=setInterval(tick,TICK_MS)}
+  renderTimer();
+}
+function setDur(v){
+  v=Math.round(+v);if(!(v>=DUR_MIN))v=DUR_MIN;if(v>DUR_MAX)v=DUR_MAX;
+  S.dur=v;$('dur').value=v;saveLocal();
+}
+
+/* Eliminare, con annulla: ANNULLA ripristina tutte le carte eliminate finché il messaggio resta visibile */
+let eliminate=[],toastT=null;
+function toast(on){
+  $('toast').style.display=on?'flex':'none';clearTimeout(toastT);
+  if(on)toastT=setTimeout(()=>{$('toast').style.display='none';eliminate=[]},UNDO_MS);
+}
+function nascondi(o){
+  if(o.custom)S.custom=S.custom.filter(x=>x.id!==o.id);
+  else if(!S.hidden.includes(o.t))S.hidden.push(o.t);
+  if(last===o.id)last=null;
+  eliminate.push(o);
+  const n=eliminate.length;
+  $('ttxt').textContent=n===1?'Carta eliminata':n+' carte eliminate';
+  toast(true);
+  saveLocal();refill();renderGest();vista();
+}
+function ripristina(o){
+  if(o.custom){if(!S.custom.some(x=>x.id===o.id))S.custom.push(o)}
+  else{const i=S.hidden.indexOf(o.t);if(i>=0)S.hidden.splice(i,1)}
+}
+function annulla(){
+  const k=eliminate;eliminate=[];toast(false);
+  k.forEach(ripristina);
+  saveLocal();refill();renderGest();vista();
+}
+
+/* Aggiungere carte */
+const msg=t=>{$('msg').textContent=t};
+function aggiungi(){
+  const w=norm($('nw').value);
+  const v=[1,2,3,4,5].slice(0,NMAX).map(i=>norm($('nv'+i).value)).filter(Boolean);
+  const lv=v.map(low);
+  if(w.length<2){msg('Scrivi la parola da indovinare.');return}
+  if(v.length<NMIN){msg('Servono almeno '+NMIN+' parole vietate.');return}
+  if(new Set(lv).size!==lv.length){msg('Ci sono parole vietate ripetute.');return}
+  if(lv.includes(low(w))){msg('La parola da indovinare non può essere tra le vietate.');return}
+  if(visibili().some(o=>o.t===low(w))){msg("C'è già una carta con questa parola.");return}
+  const o=mkC({id:nid(),w,v});
+  S.custom.push(o);saveLocal();
+  ['nw','nv1','nv2','nv3','nv4','nv5'].forEach(i=>{$(i).value=''});
+  msg('Carta aggiunta ✓');
+  refill();renderGest();vista();
+}
+
+/* Elenco in fondo: tutte le carte, con ✕ su ognuna */
+let aperto=false;
+function riga(o){
+  const r=document.createElement('div');r.className='row';
+  const s=document.createElement('span');s.textContent=o.w;
+  if(o.custom){const m=document.createElement('small');m.textContent=' tua';s.appendChild(m)}
+  const b=document.createElement('button');b.type='button';b.textContent='✕';b.setAttribute('aria-label','Elimina '+o.w);b.onclick=()=>nascondi(o);
+  r.appendChild(s);r.appendChild(b);return r;
+}
+function renderGest(){
+  const L=$('lista');L.textContent='';
+  const tutte=visibili().slice().sort((a,b)=>a.w.localeCompare(b.w,'it'));
+  if(!tutte.length){const v=document.createElement('div');v.className='vt';v.textContent='Nessuna.';L.appendChild(v);return}
+  const d=document.createElement('details');d.open=aperto;
+  d.addEventListener('toggle',()=>{aperto=d.open});
+  const s=document.createElement('summary');s.textContent='Carte · '+tutte.length;d.appendChild(s);
+  tutte.forEach(o=>d.appendChild(riga(o)));
+  L.appendChild(d);
+}
+
+/* Avvio */
+$('via').onclick=via;$('ok').onclick=indovinata;$('skip').onclick=salta;$('fr').onclick=fineRound;$('again').onclick=nuovoRound;
+$('tbtn').onclick=()=>{if(tm==='off'){panel=!panel;renderTimer()}};
+$('tpause').onclick=tPausa;$('tx').onclick=()=>{panel=false;tClear()};$('tgo').onclick=tAvvia;
+$('dm').onclick=()=>setDur(S.dur-DUR_STEP);$('dp').onclick=()=>setDur(S.dur+DUR_STEP);
+$('dur').onchange=()=>setDur($('dur').value);
+$('salva').onclick=aggiungi;$('annulla').onclick=annulla;
+nuovoMazzo();renderGest();vista();
+</script>
+</body>
+</html>
