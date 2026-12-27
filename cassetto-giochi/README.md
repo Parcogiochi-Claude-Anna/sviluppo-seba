@@ -20,6 +20,7 @@ Regole comuni: [README di sviluppo-seba](https://github.com/Parcogiochi-Claude-A
 |---|---|
 | `index.html` | Pagina principale: elenco dei giochi, filtro, ordine, note, idee |
 | `domandeaghiaccio.html` | Gioco, con la sua scheda nei `meta` |
+| `passalabomba.html` | Gioco, con la sua scheda nei `meta` |
 | `spettro.html` | Gioco, con la sua scheda nei `meta` |
 | `info.json` | Scheda del progetto letta dall'elenco di `sviluppo-seba` |
 | `README.md` | Questo file |
@@ -49,7 +50,7 @@ Ogni gioco porta i propri dati in cima al suo file. La pagina principale li legg
 3. In `index.html`, nell'elenco `LIST`, scrivi il nome del file. Se il gioco ha già una voce provvisoria, sostituiscila con il nome del file e tieni lo stesso `id`.
 4. Aggiorna `info.json` (`data`, `modifica`).
  
-Voci provvisorie da portare: `bomba` (Passa la bomba), `headsup` (Heads Up!), `dieci` (È un 10 ma…).
+Voci provvisorie da portare: `headsup` (Heads Up!), `dieci` (È un 10 ma…).
  
 ## Come funziona la pagina principale
 - Intestazione fissa: titolo, tema, filtro a scelta multipla, **Sposta**.
@@ -69,6 +70,7 @@ Prefisso `cassetto-giochi:` in `localStorage`. Valgono solo per quel dispositivo
 | `ideas` | idee aggiunte |
 | `theme` | `light` o `dark`; se manca segue il dispositivo |
 | `dag` | domande aggiunte ed eliminate di DomandeAGhiaccio |
+| `bomba` | temi aggiunti ed eliminati e durata di Passa la bomba |
 | `spettro` | spettri e parole aggiunti ed eliminati di Spettro |
  
 All'avvio i dati salvati col vecchio prefisso `seba-giochini:` vengono copiati.
@@ -83,7 +85,7 @@ All'avvio i dati salvati col vecchio prefisso `seba-giochini:` vengono copiati.
  
 ## Regole dei giochi
 Ognuna vale solo dove esiste la cosa a cui si riferisce.
-- Una o due frasi su come si gioca, visibili solo all'apertura.
+- Una o due frasi su come si gioca, visibili solo all'apertura (in Passa la bomba anche durante il round).
 - All'apertura nessuna voce del gioco in vista: categorie, opzioni e tasto Via.
 - "Tutte" selezionata all'apertura e, di norma, su una riga a parte (in DomandeAGhiaccio per ora è in fila con le altre).
 - Aggiunta ed eliminazione delle voci in una sola tendina chiusa; niente tasti "elimina" vicino al gioco.

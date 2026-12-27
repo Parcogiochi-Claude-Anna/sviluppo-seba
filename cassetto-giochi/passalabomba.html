@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 27/12/2026 · Seba: scheda del gioco, letta dalla pagina principale. Cambia solo il testo in content="..." -->
+  <meta name="gioco:id" content="bomba">
+  <meta name="gioco:titolo" content="Passa la bomba">
+  <meta name="gioco:descrizione" content="Dì una cosa a tema e passa il telefono, la bomba scoppia a sorpresa">
+  <meta name="gioco:icona" content="💣">
+  <meta name="gioco:giocatori" content="2+">
+  <meta name="gioco:timer" content="sì">
+  <meta name="gioco:etichetta" content="Pubblicato">
+  <meta name="gioco:colore" content="#f59e0b">
+  <title>💣 Passa la bomba</title>
+  <script>
+// 26/12/2026 · Seba (con Claude): tema chiaro/scuro condiviso con il Cassetto dei Giochi.
+const THEME_KEY='cassetto-giochi:theme';
+function applyTheme(t){
+  if(!t){try{t=localStorage.getItem(THEME_KEY)}catch(e){}}
+  if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t;
+  const b=document.getElementById('themeBtn');
+  if(b)b.setAttribute('aria-label',t==='dark'?'Passa al tema chiaro':'Passa al tema scuro'); // 27/12: le icone sole/luna le gestisce il CSS
+}
+applyTheme();
+addEventListener('DOMContentLoaded',()=>{
+  applyTheme();
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    try{localStorage.setItem(THEME_KEY,t)}catch(e){}
+    applyTheme(t);
+  });
+});
+addEventListener('pageshow',()=>applyTheme());
+</script>
+  <style>
+    /* Variabili tema: stile Gioco da tavolo (ardesia scuro + ottone/brace di default,
+       versione chiara tipo pergamena/cuoio caldo se l'utente cambia tema) */
+    :root {
+      --bg: #16181c;
+      --bg-grad: radial-gradient(circle at 50% 0%, #23262d 0%, #16181c 70%);
+      --fg: #f3ece1;
+      --mut: #a89f91;
+      --card: #1f2228;
+      --card-2: #262a31;
+      --line: rgba(212, 165, 90, 0.28);
+      --line-strong: rgba(212, 165, 90, 0.6);
+      --acc: #d4a55a;       /* Ottone */
+      --acc-hot: #e06b3d;   /* Brace */
+      --acc-fg: #181410;
+      --danger: #d94e41;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --radius: 14px;
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4efe6;
+      --bg-grad: radial-gradient(circle at 50% 0%, #fcf8f2 0%, #efe7d8 100%);
+      --fg: #26211c;
+      --mut: #6b6155;
+      --card: #ffffff;
+      --card-2: #f7f1e6;
+      --line: rgba(168, 120, 48, 0.28);
+      --line-strong: rgba(168, 120, 48, 0.65);
+      --acc: #a8742a;
+      --acc-hot: #c95227;
+      --acc-fg: #ffffff;
+      --danger: #b8372b;
+      --shadow: 0 10px 26px rgba(68, 52, 30, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      color: var(--fg);
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      display: flex;
+      justify-content: center;
+      padding: 16px 14px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Barra superiore con tasto indietro e cambio tema */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-back,
+    .btn-theme {
+      appearance: none;
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+
+    .btn-back:hover,
+    .btn-theme:hover {
+      border-color: var(--line-strong);
+    }
+
+    .btn-back:active,
+    .btn-theme:active {
+      transform: scale(0.97);
+    }
+
+    /* Header gioco */
+    header {
+      text-align: center;
+      padding: 2px 6px 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 5vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--acc);
+      text-shadow: 0 2px 10px rgba(212, 165, 90, 0.18);
+    }
+
+    .subtitle {
+      margin: 8px auto 0;
+      max-width: 420px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+      color: var(--mut);
+    }
+
+    /* Categorie: "Tutte le categorie" su riga dedicata */
+    .cats {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cats-all {
+      display: flex;
+    }
+
+    .cats-all .chip {
+      width: 100%;
+      justify-content: center;
+      padding: 10px 14px;
+    }
+
+    .cats-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .chip {
+      appearance: none;
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover:not(:disabled) {
+      border-color: var(--line-strong);
+    }
+
+    .chip.active {
+      background: var(--acc);
+      color: var(--acc-fg);
+      border-color: var(--acc);
+      box-shadow: 0 0 14px rgba(212, 165, 90, 0.25);
+    }
+
+    .chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Cornice principale tipo scatola da tavolo */
+    .board {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .board::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .board > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Scossa dello schermo allo scoppio */
+    @keyframes boomShake {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      15% { transform: translate(-7px, 4px) rotate(-1deg); }
+      30% { transform: translate(7px, -5px) rotate(1deg); }
+      45% { transform: translate(-6px, -3px) rotate(-0.8deg); }
+      60% { transform: translate(6px, 4px) rotate(0.8deg); }
+      75% { transform: translate(-4px, 2px) rotate(-0.4deg); }
+      90% { transform: translate(4px, -2px) rotate(0.4deg); }
+    }
+
+    .board.exploded {
+      animation: boomShake 0.48s ease-in-out;
+      border-color: var(--danger);
+      box-shadow: 0 0 28px rgba(217, 78, 65, 0.35);
+    }
+
+    /* Riquadro tema (visibile solo durante il round) */
+    .theme-box {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .theme-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--acc);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .theme-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.25;
+    }
+
+    /* Cronometro circolare in ottone e brace (senza bomba attorno) */
+    .timer-ring {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle, var(--card) 62%, transparent 63%),
+        conic-gradient(var(--acc-hot) 0deg, var(--acc) 180deg, var(--line) 360deg);
+      box-shadow:
+        0 0 22px rgba(224, 107, 61, 0.22),
+        inset 0 0 12px rgba(0, 0, 0, 0.35);
+      border: 2px solid var(--acc);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .timer-ring.paused {
+      border-color: var(--mut);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+      opacity: 0.85;
+    }
+
+    .timer-value {
+      font-family: var(--font-ui);
+      font-variant-numeric: tabular-nums;
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--fg);
+    }
+
+    /* Stato esplosione */
+    .boom-banner {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 6vw, 2.35rem);
+      font-weight: 700;
+      color: var(--danger);
+      letter-spacing: 0.03em;
+      margin: 4px 0;
+    }
+
+    /* Pulsanti azione */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, opacity 0.2s, background-color 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--acc), var(--acc-hot));
+      color: #16110c;
+      border-color: transparent;
+      min-width: 170px;
+      box-shadow: 0 6px 16px rgba(212, 165, 90, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--fg);
+      border-color: var(--line-strong);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(217, 78, 65, 0.5);
+    }
+
+    .meta-count {
+      font-size: 0.85rem;
+      color: var(--mut);
+    }
+
+    /* Pannello durata separato */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--acc);
+      margin: 0;
+    }
+
+    .duration-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--mut);
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--acc);
+    }
+
+    /* Tendina Gestisci i temi */
+    details.panel {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    details.panel summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.panel summary::after {
+      content: "▸";
+      color: var(--acc);
+      transition: transform 0.2s;
+    }
+
+    details.panel[open] summary::after {
+      transform: rotate(90deg);
+    }
+
+    .details-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding-top: 12px;
+    }
+
+    .cat-group-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--acc);
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .theme-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .theme-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+    }
+
+    .btn-del {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--mut);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .btn-del:hover {
+      color: var(--danger);
+      background: rgba(217, 78, 65, 0.12);
+    }
+
+    /* Toast annulla multiplo / avvisi */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: var(--card-2);
+      color: var(--fg);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 50;
+      max-width: calc(100% - 28px);
+    }
+
+    .toast button {
+      appearance: none;
+      background: var(--acc);
+      color: var(--acc-fg);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .status-line {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--mut);
+      margin-top: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 27/12/2026 · Seba (con Claude): adattamento al layout disegnato */
+    :root{color-scheme:dark}
+    [data-theme="light"]{color-scheme:light}
+    .topbar{display:grid;grid-template-columns:auto 1fr auto;gap:6px}
+    .topbar h1{text-align:center;font-size:clamp(1.3rem,6vw,2.1rem);white-space:nowrap}
+    .btn-back{width:42px;height:42px;padding:0;justify-content:center;border:2px solid var(--line-strong);border-radius:12px;font-size:1.2rem;color:var(--acc)}
+    .btn-theme{padding:3px;gap:0;border-color:var(--line-strong)}
+    .btn-theme span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;opacity:.45}
+    [data-theme="light"] .i-sun,[data-theme="dark"] .i-moon{background:var(--line);opacity:1}
+    header{padding:0 6px}
+    .subtitle{margin-top:0}
+    .chip.active{background:rgba(224,107,61,.2);color:var(--fg);border-color:var(--acc);box-shadow:0 0 12px rgba(224,107,61,.45)}
+    .board{border-width:2px;min-height:0}
+    .board::before{border-color:var(--line-strong);
+      background:radial-gradient(circle,var(--acc) 2.5px,transparent 3px) 0 0/100% 100%}
+    .board::after{content:"";position:absolute;inset:10px;pointer-events:none;
+      background:
+        radial-gradient(circle,var(--acc) 2px,transparent 3px) left top/10px 10px no-repeat,
+        radial-gradient(circle,var(--acc) 2px,transparent 3px) right top/10px 10px no-repeat,
+        radial-gradient(circle,var(--acc) 2px,transparent 3px) left bottom/10px 10px no-repeat,
+        radial-gradient(circle,var(--acc) 2px,transparent 3px) right bottom/10px 10px no-repeat}
+    .board::before{background:none}
+    .theme-box{background:none;border:0;padding:0 8px}
+    .theme-label{letter-spacing:.06em}
+    .timer-ring{position:relative;width:168px;height:168px;background:radial-gradient(circle,var(--card) 58%,transparent 59%),conic-gradient(var(--acc-hot),var(--acc),var(--acc-hot));box-shadow:0 0 26px rgba(224,107,61,.55),inset 0 0 14px rgba(224,107,61,.5)}
+    .timer-ring::before{content:"";position:absolute;inset:18px;border-radius:50%;background:repeating-conic-gradient(var(--acc) 0 1deg,transparent 1deg 15deg);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
+    .timer-ring.paused{box-shadow:inset 0 0 10px rgba(0,0,0,.3)}
+    .timer-value{position:relative;font-size:2.8rem}
+    #pauseBtn{border-color:var(--acc-hot);box-shadow:0 0 12px rgba(224,107,61,.35)}
+    .panel-title,.panel>#saveDurBtn{text-align:center;align-self:center}
+    details.panel summary{justify-content:flex-start;gap:10px}
+    details.panel summary::before{content:"▸";color:var(--acc);transition:transform .2s}
+    details.panel[open] summary::before{transform:rotate(90deg)}
+    details.panel summary::after,details.panel[open] summary::after{content:"⌄";margin-left:auto;transform:none}
+    @media (prefers-reduced-motion:reduce){.board.exploded{animation:none}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- 27/12: ritorno, titolo e tema su una riga, come nel layout -->
+    <div class="topbar">
+      <a class="btn-back" href="index.html" id="backBtn" aria-label="Torna al Cassetto dei Giochi">←</a>
+      <h1>💣 Passa la bomba</h1>
+      <button class="btn-theme" type="button" id="themeBtn"><span class="i-sun">☀️</span><span class="i-moon">🌙</span></button>
+    </div>
+
+    <header>
+      <!-- 27/12/2026 · Seba: descrizione visibile anche durante il round -->
+      <p class="subtitle" id="descText">
+        Ognuno dice una cosa a tema e passa il telefono. La bomba esplode a sorpresa.
+      </p>
+    </header>
+
+    <section class="cats" aria-label="Categorie">
+      <div class="cats-all">
+        <button type="button" class="chip active" data-cat="Tutte">Tutte le categorie</button>
+      </div>
+      <div class="cats-grid" id="catGrid"></div>
+    </section>
+
+    <section class="board" id="board">
+      <!-- Vista apertura -->
+      <div id="viewIdle">
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="startBtn">▶ Via</button>
+        </div>
+        <div class="meta-count" id="countLabel" style="margin-top:12px;">38 temi</div>
+      </div>
+
+      <!-- Vista round in corso / pausa -->
+      <div id="viewPlay" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:18px;">
+        <div class="theme-box">
+          <div class="theme-label">Tema</div>
+          <div class="theme-text" id="themeDisplay">—</div>
+        </div>
+
+        <div class="timer-ring" id="timerRing">
+          <div class="timer-value" id="timerDisplay">0:00</div>
+        </div>
+
+        <div class="actions" id="playActions">
+          <button type="button" class="btn btn-secondary" id="pauseBtn">⏸ Pausa</button>
+        </div>
+
+        <div class="actions hidden" id="pauseActions">
+          <button type="button" class="btn btn-primary" id="resumeBtn">▶ Riprendi</button>
+          <button type="button" class="btn btn-danger" id="endBtn">⏹ Termina round</button>
+        </div>
+      </div>
+
+      <!-- Vista esplosione -->
+      <div id="viewBoom" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:14px;">
+        <div class="boom-banner">💥 STUTATA! 💥</div>
+        <div class="meta-count" id="boomThemeLabel"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="newRoundBtn">Nuovo round</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pannello Durata separato dalla tendina -->
+    <section class="panel" aria-label="Durata della bomba">
+      <h2 class="panel-title">Durata della bomba (secondi)</h2>
+      <div class="duration-grid">
+        <div class="field">
+          <label for="minDur">Minimo</label>
+          <input type="number" id="minDur" min="5" max="600" value="20" />
+        </div>
+        <div class="field">
+          <label for="maxDur">Massimo</label>
+          <input type="number" id="maxDur" min="5" max="600" value="60" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary" id="saveDurBtn">Salva durata</button>
+    </section>
+
+    <!-- Tendina gestione temi -->
+    <details class="panel" id="manageDetails">
+      <summary>Gestisci i temi</summary>
+      <div class="details-body">
+        <form class="add-form" id="addForm">
+          <div class="field">
+            <label for="newThemeText">Aggiungi un tema (minimo 4 caratteri)</label>
+            <input type="text" id="newThemeText" placeholder="Es. Oggetti da campeggio" />
+          </div>
+          <div class="field">
+            <label for="newThemeCat">Categoria</label>
+            <select id="newThemeCat">
+              <option value="">Senza categoria (solo in Tutte)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-secondary">Aggiungi tema</button>
+        </form>
+
+        <div id="allThemesContainer"></div>
+      </div>
+    </details>
+
+    <div class="status-line" id="statusLine">Solo su questo browser.</div>
+  </main>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" id="toastUndoBtn" class="hidden">Annulla</button>
+  </div>
+
+  <script>
+    // Costanti di gioco allineate alle specifiche di Passa la bomba
+    const DEF_MIN = 20;
+    const DEF_MAX = 60;
+    const LIM_MIN = 5;
+    const LIM_MAX = 600;
+    const TICK_MS = 250;
+    const SUONO = true;
+    const UNDO_MS = 6000;
+    const STORAGE_KEY = "cassetto-giochi:bomba"; // 27/12: prefisso del Cassetto (il tema è definito in alto)
+
+    const CATEGORIE = [
+      "Cibo",
+      "Luoghi",
+      "Animali",
+      "Casa e oggetti",
+      "Lavoro e tech",
+      "Svago",
+      "Sfide"
+    ];
+
+    // 38 temi di base distribuiti nelle 7 categorie
+    const BASE_TEMI = [
+      { t: "Ingredienti della pizza", k: "Cibo" },
+      { t: "Frutti tropicali", k: "Cibo" },
+      { t: "Dolci italiani", k: "Cibo" },
+      { t: "Cose da colazione", k: "Cibo" },
+      { t: "Cibi che si mangiano con le mani", k: "Cibo" },
+      { t: "Tipi di pasta", k: "Cibo" },
+
+      { t: "Città europee", k: "Luoghi" },
+      { t: "Posti dove fa freddo", k: "Luoghi" },
+      { t: "Cose che trovi in spiaggia", k: "Luoghi" },
+      { t: "Stanze di una casa", k: "Luoghi" },
+      { t: "Locali dove si esce la sera", k: "Luoghi" },
+
+      { t: "Animali da fattoria", k: "Animali" },
+      { t: "Animali che volano", k: "Animali" },
+      { t: "Animali marini", k: "Animali" },
+      { t: "Razze di cane", k: "Animali" },
+      { t: "Animali pericolosi", k: "Animali" },
+
+      { t: "Oggetti in cucina", k: "Casa e oggetti" },
+      { t: "Cose che tieni in borsa o tasca", k: "Casa e oggetti" },
+      { t: "Oggetti che trovi in bagno", k: "Casa e oggetti" },
+      { t: "Cose che si rompono facilmente", k: "Casa e oggetti" },
+      { t: "Oggetti che vanno a pile", k: "Casa e oggetti" },
+      { t: "Vestiti invernali", k: "Casa e oggetti" },
+
+      { t: "App sul telefono", k: "Lavoro e tech" },
+      { t: "Mestieri manuali", k: "Lavoro e tech" },
+      { t: "Cose su una scrivania", k: "Lavoro e tech" },
+      { t: "Marche di auto o moto", k: "Lavoro e tech" },
+      { t: "Parole informatiche", k: "Lavoro e tech" },
+
+      { t: "Film famosi", k: "Svago" },
+      { t: "Sport con la palla", k: "Svago" },
+      { t: "Strumenti musicali", k: "Svago" },
+      { t: "Giochi da tavolo", k: "Svago" },
+      { t: "Serie TV conosciute", k: "Svago" },
+      { t: "Generi musicali", k: "Svago" },
+
+      { t: "Parole che iniziano con S", k: "Sfide" },
+      { t: "Cose di colore rosso", k: "Sfide" },
+      { t: "Cose che trovi in un hotel", k: "Sfide" },
+      { t: "Scuse per arrivare in ritardo", k: "Sfide" },
+      { t: "Cose che fai appena sveglio", k: "Sfide" }
+    ];
+
+    // Stato persistito
+    let store = loadStore();
+    // Stato volatile della sessione
+    let selectedCat = "Tutte";
+    let usedHashes = new Set(); // Memoria unica tra categorie
+    let currentState = "idle";  // idle | playing | paused | boom
+    let currentTheme = null;
+    let elapsedMs = 0;
+    let targetMs = 0;
+    let lastTick = 0;
+    let timerId = null;
+    let audioCtx = null;
+
+    // Annulla multiplo
+    let undoQueue = [];
+    let undoTimeout = null;
+    let toastTimeout = null;
+
+    // Riferimenti DOM
+    const catGrid = document.getElementById("catGrid");
+    const newThemeCat = document.getElementById("newThemeCat");
+    const descText = document.getElementById("descText");
+    const board = document.getElementById("board");
+    const viewIdle = document.getElementById("viewIdle");
+    const viewPlay = document.getElementById("viewPlay");
+    const viewBoom = document.getElementById("viewBoom");
+    const countLabel = document.getElementById("countLabel");
+    const themeDisplay = document.getElementById("themeDisplay");
+    const timerRing = document.getElementById("timerRing");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const playActions = document.getElementById("playActions");
+    const pauseActions = document.getElementById("pauseActions");
+    const boomThemeLabel = document.getElementById("boomThemeLabel");
+    const minDurInput = document.getElementById("minDur");
+    const maxDurInput = document.getElementById("maxDur");
+    const allThemesContainer = document.getElementById("allThemesContainer");
+    const toast = document.getElementById("toast");
+    const toastText = document.getElementById("toastText");
+    const toastUndoBtn = document.getElementById("toastUndoBtn");
+
+    function hashText(str) {
+      const s = str.trim().toLowerCase();
+      let h = 5381;
+      for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) + h) + s.charCodeAt(i);
+      }
+      return "h" + (h >>> 0).toString(36);
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            custom: Array.isArray(parsed.custom) ? parsed.custom.filter(c => c && typeof c.t === "string") : [], // 27/12: ignora dati rovinati
+            scartate: Array.isArray(parsed.scartate) ? parsed.scartate : [],
+            durata: {
+              min: Number(parsed.durata?.min) || DEF_MIN,
+              max: Number(parsed.durata?.max) || DEF_MAX
+            }
+          };
+        }
+      } catch (e) {}
+      return { custom: [], scartate: [], durata: { min: DEF_MIN, max: DEF_MAX } };
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function getAllThemes() {
+      const scartateSet = new Set(store.scartate);
+      const base = BASE_TEMI
+        .filter(item => !scartateSet.has(hashText(item.t)))
+        .map(item => ({ t: item.t, k: item.k, custom: false, h: hashText(item.t) }));
+      const custom = store.custom.map(item => ({
+        t: item.t,
+        k: item.k || "",
+        custom: true,
+        id: item.id,
+        h: hashText(item.t)
+      }));
+      return [...base, ...custom];
+    }
+
+    function getFilteredThemes() {
+      const all = getAllThemes();
+      if (selectedCat === "Tutte") return all;
+      return all.filter(item => item.k === selectedCat);
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function showToast(msg, withUndo = false) {
+      clearTimeout(toastTimeout);
+      toastText.textContent = msg;
+      toastUndoBtn.classList.toggle("hidden", !withUndo);
+      toast.classList.remove("hidden");
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("hidden");
+        if (withUndo) undoQueue = [];
+      }, withUndo ? UNDO_MS : 2800);
+    }
+
+    // Render categorie e tendina
+    function renderCategories() {
+      catGrid.innerHTML = "";
+
+      CATEGORIE.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (selectedCat === cat ? " active" : "");
+        btn.dataset.cat = cat;
+        btn.textContent = cat;
+        btn.disabled = currentState === "playing" || currentState === "paused";
+        btn.addEventListener("click", () => selectCategory(cat));
+        catGrid.appendChild(btn);
+      });
+
+      const allBtn = document.querySelector('.cats-all .chip[data-cat="Tutte"]');
+      allBtn.classList.toggle("active", selectedCat === "Tutte");
+      allBtn.disabled = currentState === "playing" || currentState === "paused";
+    }
+
+    // 27/12: elenco categorie del modulo creato una volta sola, così la scelta non si azzera
+    CATEGORIE.forEach(cat => newThemeCat.add(new Option(cat, cat)));
+
+    document.querySelector('.cats-all .chip[data-cat="Tutte"]').addEventListener("click", () => {
+      selectCategory("Tutte");
+    });
+
+    function selectCategory(cat) {
+      if (currentState === "playing" || currentState === "paused") return;
+      selectedCat = cat;
+      renderCategories();
+      updateCount();
+    }
+
+    function updateCount() {
+      const list = getFilteredThemes();
+      countLabel.textContent = `${list.length} ${list.length === 1 ? "tema" : "temi"}`;
+    }
+
+    // Audio sintetizzato (nessun file esterno, nessuna vibrazione)
+    function ensureAudio() {
+      if (!SUONO) return;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playExplosionSound() {
+      if (!SUONO || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const duration = 0.65;
+        const bufferSize = audioCtx.sampleRate * duration;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(650, now);
+        filter.frequency.exponentialRampToValueAtTime(90, now + duration);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.8, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+      } catch (e) {}
+    }
+
+    // Logica round
+    function pickTheme() {
+      const list = getFilteredThemes();
+      if (list.length === 0) return null;
+
+      let pool = list.filter(item => !usedHashes.has(item.h));
+      if (pool.length === 0) {
+        // Azzera solo le voci della categoria corrente
+        list.forEach(item => usedHashes.delete(item.h));
+        pool = list;
+        showToast("Temi finiti: rimescolati");
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      usedHashes.add(chosen.h);
+      return chosen;
+    }
+
+    function startRound() {
+      ensureAudio();
+      const chosen = pickTheme();
+      if (!chosen) {
+        showToast("Nessun tema disponibile in questa categoria");
+        return;
+      }
+
+      currentTheme = chosen;
+      elapsedMs = 0;
+      const min = store.durata.min;
+      const max = store.durata.max;
+      targetMs = (min + Math.random() * (max - min)) * 1000;
+      currentState = "playing";
+
+      board.classList.remove("exploded");
+      viewIdle.classList.add("hidden");
+      viewBoom.classList.add("hidden");
+      viewPlay.classList.remove("hidden");
+      playActions.classList.remove("hidden");
+      pauseActions.classList.add("hidden");
+      timerRing.classList.remove("paused");
+
+      themeDisplay.textContent = chosen.t;
+      timerDisplay.textContent = "0:00";
+      renderCategories();
+
+      lastTick = performance.now();
+      clearInterval(timerId);
+      timerId = setInterval(tick, TICK_MS);
+    }
+
+    function tick() {
+      if (currentState !== "playing") return;
+      const now = performance.now();
+      elapsedMs += now - lastTick;
+      lastTick = now;
+
+      timerDisplay.textContent = formatTime(elapsedMs);
+      if (elapsedMs >= targetMs) {
+        explode();
+      }
+    }
+
+    function pauseRound() {
+      if (currentState !== "playing") return;
+      currentState = "paused";
+      clearInterval(timerId);
+      elapsedMs += performance.now() - lastTick; // 27/12: conta anche l'ultima frazione prima della pausa
+      timerRing.classList.add("paused");
+      playActions.classList.add("hidden");
+      pauseActions.classList.remove("hidden");
+    }
+
+    function resumeRound() {
+      if (currentState !== "paused") return;
+      ensureAudio();
+      currentState = "playing";
+      lastTick = performance.now();
+      timerRing.classList.remove("paused");
+      playActions.classList.remove("hidden");
+      pauseActions.classList.add("hidden");
+      timerId = setInterval(tick, TICK_MS);
+    }
+
+    function endRoundToIdle() {
+      clearInterval(timerId);
+      currentState = "idle";
+      currentTheme = null;
+      board.classList.remove("exploded");
+      viewPlay.classList.add("hidden");
+      viewBoom.classList.add("hidden");
+      viewIdle.classList.remove("hidden");
+      renderCategories();
+      updateCount();
+    }
+
+    function explode() {
+      clearInterval(timerId);
+      currentState = "boom";
+      playExplosionSound();
+      viewPlay.classList.add("hidden");
+      viewBoom.classList.remove("hidden");
+      boomThemeLabel.textContent = currentTheme ? `Tema: ${currentTheme.t}` : "";
+      board.classList.add("exploded");
+      renderCategories();
+    }
+
+    // Eventi gioco
+    document.getElementById("startBtn").addEventListener("click", startRound);
+    document.getElementById("pauseBtn").addEventListener("click", pauseRound);
+    document.getElementById("resumeBtn").addEventListener("click", resumeRound);
+    document.getElementById("endBtn").addEventListener("click", endRoundToIdle);
+    document.getElementById("newRoundBtn").addEventListener("click", endRoundToIdle);
+
+    // Salva durata
+    minDurInput.value = store.durata.min;
+    maxDurInput.value = store.durata.max;
+
+    document.getElementById("saveDurBtn").addEventListener("click", () => {
+      let min = parseInt(minDurInput.value, 10);
+      let max = parseInt(maxDurInput.value, 10);
+      if (isNaN(min) || isNaN(max)) {
+        showToast("Inserisci numeri validi");
+        return;
+      }
+      min = Math.max(LIM_MIN, Math.min(LIM_MAX, min));
+      max = Math.max(LIM_MIN, Math.min(LIM_MAX, max));
+      if (min > max) [min, max] = [max, min];
+
+      store.durata = { min, max };
+      minDurInput.value = min;
+      maxDurInput.value = max;
+      saveStore();
+      showToast(`Durata salvata: ${min}–${max} s`);
+    });
+
+    // Gestione temi
+    function renderThemesList() {
+      const all = getAllThemes();
+      allThemesContainer.innerHTML = "";
+      const groups = [...CATEGORIE, ""];
+
+      groups.forEach(cat => {
+        const items = all.filter(i => (i.k || "") === cat);
+        if (items.length === 0) return;
+
+        const title = document.createElement("div");
+        title.className = "cat-group-title";
+        title.textContent = cat || "Senza categoria (solo in Tutte)";
+        allThemesContainer.appendChild(title);
+
+        const list = document.createElement("div");
+        list.className = "theme-list";
+
+        items.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "theme-item";
+
+          const span = document.createElement("span");
+          span.textContent = item.t;
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn-del";
+          del.textContent = "✕";
+          del.setAttribute("aria-label", `Elimina ${item.t}`);
+          del.addEventListener("click", () => deleteTheme(item));
+
+          row.appendChild(span);
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+
+        allThemesContainer.appendChild(list);
+      });
+    }
+
+    function deleteTheme(item) {
+      if (item.custom) {
+        const idx = store.custom.findIndex(c => c.id === item.id);
+        if (idx === -1) return;
+        const removed = store.custom.splice(idx, 1)[0];
+        undoQueue.push({ type: "custom", data: removed });
+      } else {
+        if (!store.scartate.includes(item.h)) {
+          store.scartate.push(item.h);
+          undoQueue.push({ type: "base", hash: item.h });
+        }
+      }
+
+      saveStore();
+      renderThemesList();
+      updateCount();
+
+      clearTimeout(undoTimeout);
+      const count = undoQueue.length;
+      showToast(`${count} ${count === 1 ? "tema eliminato" : "temi eliminati"}`, true);
+      undoTimeout = setTimeout(() => { undoQueue = []; }, UNDO_MS);
+    }
+
+    toastUndoBtn.addEventListener("click", () => {
+      if (undoQueue.length === 0) return;
+      while (undoQueue.length > 0) {
+        const entry = undoQueue.pop();
+        if (entry.type === "custom") {
+          store.custom.push(entry.data);
+        } else if (entry.type === "base") {
+          store.scartate = store.scartate.filter(h => h !== entry.hash);
+        }
+      }
+      saveStore();
+      renderThemesList();
+      updateCount();
+      toast.classList.add("hidden");
+    });
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = document.getElementById("newThemeText").value.trim();
+      const cat = newThemeCat.value;
+
+      if (text.length < 4) {
+        showToast("Scrivi almeno 4 caratteri");
+        return;
+      }
+
+      const h = hashText(text);
+      const exists = getAllThemes().some(i => i.h === h);
+      if (exists) {
+        showToast("Questo tema esiste già");
+        return;
+      }
+
+      store.custom.push({
+        id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        t: text,
+        k: cat
+      });
+      // Se un tema di base era stato scartato e viene riaggiunto a mano, ripulisce lo scarto
+      store.scartate = store.scartate.filter(x => x !== h);
+
+      saveStore();
+      document.getElementById("newThemeText").value = "";
+      renderThemesList();
+      updateCount();
+      showToast("Tema aggiunto");
+    });
+
+    // Avvio
+    renderCategories();
+    renderThemesList();
+    updateCount();
+  </script>
+</body>
+</html>
