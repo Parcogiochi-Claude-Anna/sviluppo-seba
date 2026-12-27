@@ -8,6 +8,7 @@
   <meta name="gioco:titolo" content="Passa la bomba">
   <meta name="gioco:descrizione" content="Dì una cosa a tema e passa il telefono, la bomba scoppia a sorpresa">
   <meta name="gioco:icona" content="💣">
+  <meta name="gioco:immagine" content="img/bomba.webp"> <!-- 27/12: immagine del riquadro -->
   <meta name="gioco:giocatori" content="2+">
   <meta name="gioco:timer" content="sì">
   <meta name="gioco:etichetta" content="Pubblicato">
@@ -575,8 +576,8 @@ addEventListener('pageshow',()=>applyTheme());
     /* 27/12/2026 · Seba (con Claude): adattamento al layout disegnato */
     :root{color-scheme:dark}
     [data-theme="light"]{color-scheme:light}
-    .topbar{display:grid;grid-template-columns:auto 1fr auto;gap:6px}
-    .topbar h1{text-align:center;font-size:clamp(1.3rem,6vw,2.1rem);white-space:nowrap}
+    .topbar{display:grid;grid-template-columns:auto auto 1fr auto;gap:6px} /* 27/12: posto per Home */
+    .topbar h1{text-align:center;font-size:clamp(1.1rem,5.4vw,2.1rem);white-space:nowrap}
     .btn-back{width:42px;height:42px;padding:0;justify-content:center;border:2px solid var(--line-strong);border-radius:12px;font-size:1.2rem;color:var(--acc)}
     .btn-theme{padding:3px;gap:0;border-color:var(--line-strong)}
     .btn-theme span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;opacity:.45}
@@ -614,6 +615,7 @@ addEventListener('pageshow',()=>applyTheme());
     <!-- 27/12: ritorno, titolo e tema su una riga, come nel layout -->
     <div class="topbar">
       <a class="btn-back" href="index.html" id="backBtn" aria-label="Torna al Cassetto dei Giochi">←</a>
+      <a class="btn-back" href="../../Main-Home/" aria-label="Vai alla Home">🏠</a> <!-- 27/12: Home -->
       <h1>💣 Passa la bomba</h1>
       <button class="btn-theme" type="button" id="themeBtn"><span class="i-sun">☀️</span><span class="i-moon">🌙</span></button>
     </div>

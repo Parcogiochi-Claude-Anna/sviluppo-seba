@@ -25,6 +25,7 @@ Regole comuni: [README di sviluppo-seba](https://github.com/Parcogiochi-Claude-A
 | `dieci.html` | Gioco È un 10 ma…, con la sua scheda nei `meta` |
 | `taboo.html` | Gioco, con la sua scheda nei `meta` |
 | `headsup.html` | Gioco, con la sua scheda nei `meta` |
+| `img/` | Immagini dei riquadri, una per gioco |
 | `info.json` | Scheda del progetto letta dall'elenco di `sviluppo-seba` |
 | `README.md` | Questo file |
  
@@ -36,6 +37,7 @@ Ogni gioco porta i propri dati in cima al suo file. La pagina principale li legg
 <meta name="gioco:titolo" content="DomandeAGhiaccio">
 <meta name="gioco:descrizione" content="Domande a freddo, divise per categorie">
 <meta name="gioco:icona" content="❄️">
+<meta name="gioco:immagine" content="img/dag.webp">
 <meta name="gioco:giocatori" content="2+">
 <meta name="gioco:timer" content="no">
 <meta name="gioco:etichetta" content="Layout da rivedere">
@@ -56,6 +58,7 @@ Ogni gioco porta i propri dati in cima al suo file. La pagina principale li legg
 Voci provvisorie da portare: nessuna.
  
 ## Come funziona la pagina principale
+- In alto: **Indietro** (elenco di `sviluppo-seba`) e **Home** (Main-Home); presenti anche nei giochi.
 - Intestazione fissa: titolo, tema, filtro a scelta multipla, **Sposta**.
 - Sposta: solo in quella modalità si trascinano i riquadri, con dito o mouse. Niente puntini sui riquadri.
 - Note: pressione lunga e rilascio (telefono) o tasto destro (PC).

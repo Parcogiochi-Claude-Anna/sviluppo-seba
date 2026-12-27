@@ -55,6 +55,19 @@ h1{margin:0;font-size:1.3rem;flex:1 1 calc(100% - 70px)} /* 25/12: posto per il 
 body.sorting .card{border-style:dashed;cursor:grab;touch-action:none}
 body.sorting .card.dragging{opacity:.5;border-color:var(--acc)}
 .top{display:flex;justify-content:space-between;gap:8px}
+/* 27/12: riquadri "proposta 2": immagine sopra, testo sotto, etichetta in fondo */
+.card{padding:0;overflow:hidden;gap:0}
+.art{position:relative;aspect-ratio:10/7;background:var(--soft);display:grid;place-items:center;font-size:2.4rem}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.art .meta{position:absolute;top:8px;right:8px;background:#141c28e6;border:1px solid #fff3;border-radius:8px;padding:4px 8px;color:#fff;font-size:.8rem;font-weight:600}
+.art .meta span+span{border-left-color:#fff7}
+.body{display:flex;flex-direction:column;gap:8px;padding:12px;flex:1}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.foot .note{align-self:stretch}
+.nav{display:flex;justify-content:space-between;gap:8px;padding-top:10px} /* 27/12: Indietro e Home */
+.nav a{text-decoration:none}
+@media (max-width:420px){.body{padding:12px 9px}.card h3{font-size:.76rem}} /* 27/12: nomi lunghi su una riga */
+#count{margin:0;flex-basis:100%;font-size:.8rem;color:var(--mut)} /* 27/12: contatore */
 .icon{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:1.35rem}
 .meta{display:flex;gap:6px;font-size:.78rem;color:var(--mut);white-space:nowrap}
 .meta span+span{border-left:1px solid var(--line);padding-left:6px}
@@ -89,12 +102,17 @@ textarea{min-height:80px;resize:vertical}
 </head>
 <body>
 <div class="wrap">
+  <nav class="nav"> <!-- 27/12: ritorno all'elenco e alla Home -->
+    <a class="btn" href="../">← Indietro</a>
+    <a class="btn" href="../../Main-Home/">🏠 Home</a>
+  </nav>
   <header>
     <h1>🗃️ Cassetto dei Giochi 🎲</h1>
     <button id="themeBtn" class="btn" type="button"></button> <!-- 25/12: tasto tema -->
     <button id="filterBtn" class="btn" type="button" aria-expanded="false"></button>
     <button id="sortBtn" class="btn" type="button">⇅ Sposta</button>
     <div id="filterPanel" hidden></div>
+    <p id="count"></p> <!-- 27/12: giochi e idee -->
   </header>
   <main>
     <section id="grid" class="grid" aria-label="Giochi"></section>
@@ -209,15 +227,19 @@ function renderGames(){
     const card = el('a', 'card');
     card.href = g.url || '#'; card.draggable = false; card.dataset.id = g.id;
     card.hidden = hidden.has(g.id);
-    const top = el('div', 'top'), meta = el('div', 'meta');
+    const art = el('div', 'art', g.img ? '' : g.icon), meta = el('div', 'meta'); // 27/12: immagine del gioco
+    if(g.img){ const pic = el('img'); pic.src = g.img; pic.alt = ''; art.append(pic); }
     if(g.timer) meta.append(el('span', '', '⏱'));
     meta.append(el('span', '', '👥 ' + g.min));
-    top.append(el('div', 'icon', g.icon), meta);
+    art.append(meta);
     const name = el('div', 'name');
-    name.append(el('h3', '', g.title));
-    if(g.tag) name.append(paint(el('span', 'tag', g.tag), g.color)); // 25/12: da giochi.json
-    card.append(top, name, el('p', 'desc', g.desc));
-    if(state.notes[g.id]) card.append(el('p', 'note', state.notes[g.id]));
+    name.append(el('h3', '', g.icon + ' ' + g.title));
+    const body = el('div', 'body'), foot = el('div', 'foot'); // 27/12: etichetta e nota in fondo
+    if(g.tag) foot.append(paint(el('span', 'tag', g.tag), g.color));
+    if(state.notes[g.id]) foot.append(el('p', 'note', state.notes[g.id]));
+    body.append(name, el('p', 'desc', g.desc));
+    if(foot.childElementCount) body.append(foot);
+    card.append(art, body);
     return card;
   }));
 }
@@ -359,7 +381,12 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape'){ $('menu').hi
 // ===== Idee =====
 // 25/12/2026 · Seba (con Claude): le proprie idee si eliminano con ✕; ANNULLA le ripristina tutte.
 let removed = [], undoTimer;
+function renderCount(){ // 27/12
+  const i = state.ideas.length + BASE_IDEAS.length;
+  $('count').textContent = (GAMES.length ? GAMES.length + ' giochi • ' : '') + i + ' idee';
+}
 function renderIdeas(){
+  renderCount(); // 27/12
   $('ideas').replaceChildren(...[...state.ideas, ...BASE_IDEAS].map((i, n) => {
     const card = el('article', 'idea');
     card.append(el('h3', '', i.title));
@@ -402,14 +429,14 @@ async function readGame(file){
     const m = name => page.querySelector(`meta[name="gioco:${name}"]`)?.content.trim() || '';
     if(!m('id') || !m('titolo')) throw new Error('scheda mancante');
     return {id:m('id'), title:m('titolo'), desc:m('descrizione'), icon:m('icona'), min:m('giocatori'),
-      timer:m('timer') === 'sì', tag:m('etichetta'), color:m('colore'), url:file};
+      timer:m('timer') === 'sì', img:m('immagine'), tag:m('etichetta'), color:m('colore'), url:file};
   }catch{
     return {id:file, title:file, desc:'Non riesco a leggere la scheda di questo file.', icon:'⚠️', min:'?', url:''};
   }
 }
 async function loadGames(){
   GAMES = await Promise.all(LIST.map(x => typeof x === 'string' ? readGame(x) : x));
-  renderGames(); renderFilter();
+  renderGames(); renderFilter(); renderCount(); // 27/12
 }
 loadGames();
 </script>
