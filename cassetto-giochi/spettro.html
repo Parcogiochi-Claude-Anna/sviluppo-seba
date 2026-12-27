@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 27/12/2026 · Seba: scheda del gioco, letta dalla pagina principale. Cambia solo il testo in content="..." -->
+<meta name="gioco:id" content="spettro">
+<meta name="gioco:titolo" content="Spettro">
+<meta name="gioco:descrizione" content="Indovina dove sta il bersaglio tra due estremi">
+<meta name="gioco:icona" content="🎯">
+<meta name="gioco:giocatori" content="2+">
+<meta name="gioco:timer" content="no">
+<meta name="gioco:etichetta" content="Pubblicato">
+<meta name="gioco:colore" content="#f59e0b">
+<title>🎯 Spettro</title>
+<script>
+// 26/12/2026 · Seba (con Claude): tema chiaro/scuro condiviso con il Cassetto dei Giochi.
+const THEME_KEY='cassetto-giochi:theme';
+function applyTheme(t){
+  if(!t){try{t=localStorage.getItem(THEME_KEY)}catch(e){}}
+  if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t;
+  const b=document.getElementById('themeBtn');
+  if(b){b.textContent=t==='dark'?'☀️':'🌙';b.setAttribute('aria-label',t==='dark'?'Passa al tema chiaro':'Passa al tema scuro')}
+}
+applyTheme();
+addEventListener('DOMContentLoaded',()=>{
+  applyTheme();
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    try{localStorage.setItem(THEME_KEY,t)}catch(e){}
+    applyTheme(t);
+  });
+});
+addEventListener('pageshow',()=>applyTheme());
+</script>
+<style>
+/* 27/12: layout "gioco da tavolo" di Gemini */
+:root{color-scheme:light;--bg:#faf3e4;--fg:#3a2a18;--mut:#6f5c44;--frame:#efe0bd;--line:#cdb88e;--paper:#fbf3de;--board:#24404a;--board2:#1d353e;--cream:#f4ead2;--acc:#e08a45;--accline:#8a4f1f}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12191c;--fg:#f4ead2;--mut:#b3a790;--frame:#202a2e;--line:#3d4b50;--paper:#f1e5c6;--board:#1a2f37;--board2:#14262d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,sans-serif;padding:10px 10px 90px}
+.app{max-width:560px;margin:0 auto}
+h1,#ext,.wt,#via,#next,#istr{font-family:Georgia,"Times New Roman",serif}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.back{color:var(--mut);text-decoration:none;font-size:14px;padding:8px 0}
+#themeBtn{width:44px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--frame)}
+.frame{background:var(--frame);border:1px solid var(--line);border-radius:18px;padding:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:0 2px 8px;margin-bottom:8px}
+h1{margin:0;font-size:26px}
+#cnt{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+#wcap{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+#chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+.chip{grid-column:span 2;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 4px;font-size:13px;font-weight:700}
+.chip:nth-child(-n+2){grid-column:span 3}
+.chip.on{background:var(--acc);border-color:var(--accline);color:#2e1a07}
+.dv{display:none}
+.board{background:radial-gradient(circle at 50% 28%,#2f5656,var(--board) 55%,var(--board2));color:var(--cream);border-radius:14px;padding:10px}
+#desc{margin:6px 4px 14px;text-align:center;font-size:15px}
+#via,#next{background:var(--acc);color:#2e1a07;border:2px solid var(--accline);border-radius:10px;box-shadow:inset 0 0 0 2px #f0b27a;font-weight:700}
+#via{width:100%;font-size:22px;padding:18px}
+#vmsg{text-align:center;font-size:13px;margin-top:8px}
+#vmsg:empty,#sub:empty,#hint:empty,#bnote:empty{display:none}
+#card{display:flex;flex-direction:column;gap:8px}
+#steps{display:flex;align-items:center;background:#0003;border:1px solid #ffffff26;border-radius:10px;padding:3px}
+#steps span{flex:1;text-align:center;font-size:12px;font-weight:600;padding:6px 2px;border-radius:8px;opacity:.75}
+#steps span.on{background:var(--cream);color:#2e1a07;opacity:1}
+#arc{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#ext{display:flex;justify-content:space-between;gap:12px;margin-top:-4px;font-size:clamp(17px,5vw,21px);line-height:1.2}
+#ext b{flex:1}
+#eb{text-align:right}
+#sw{align-self:center;background:var(--paper);color:#2e1a07;border:2px solid var(--line);border-radius:8px;padding:7px 14px;font-size:14px;font-weight:700}
+.wbox{background:var(--paper);color:#2e1a07;border-radius:10px;padding:10px 12px;text-align:center}
+#wordin{display:none;flex-direction:column;gap:6px}
+.wt{font-size:18px;font-weight:700}
+#wrow{display:flex;gap:8px}
+.in{font:inherit;width:100%;padding:10px 12px;border-radius:8px;border:1px solid #b89c6c;background:#fffaf0;color:#2e1a07}
+#wIn{text-align:center;font-size:17px;font-weight:600;min-width:0}
+#rw{width:46px;flex:none;border-radius:8px;border:1px solid #b89c6c;background:#f3e3bd;font-size:20px}
+#wordrow{display:none;justify-content:center}
+#word{font-family:Georgia,serif;font-size:24px;font-weight:700;overflow-wrap:anywhere}
+#sub{font-size:13px;color:#5a4a34;margin-top:6px}
+#istr{display:flex;justify-content:center;font-size:22px;font-weight:700}
+#hint{text-align:center;font-size:13px;opacity:.85}
+#rng{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:8px 0 4px}
+#rng::-webkit-slider-runnable-track{height:14px;border-radius:999px;border:2px solid #5c3a1e;background:#a8713f}
+#rng::-moz-range-track{height:14px;border-radius:999px;border:2px solid #5c3a1e;background:#a8713f}
+#rng::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;border:2px solid #5c3a1e;background:#e3c186}
+#rng::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:2px solid #5c3a1e;background:#e3c186}
+#rng:disabled{opacity:.5}
+#bar{display:flex;gap:8px}
+#back{flex:0 0 30%;background:var(--board2);border:1px solid #6b8a90;border-radius:10px;font-size:14px}
+#next{flex:1;font-size:19px;padding:14px 8px}
+#bnote{text-align:center;font-size:12px;margin-top:8px;opacity:.85}
+#gest{margin-top:14px;border-top:1px solid #ffffff2e;padding-top:4px}
+#gest>summary{cursor:pointer;font-size:14px;font-weight:700;padding:10px 0}
+.blk{background:var(--paper);color:#2e1a07;border-radius:10px;padding:12px;margin-bottom:10px;display:grid;gap:8px}
+.blk h3{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5a4a34}
+.sm{border-radius:8px;padding:11px;border:1px solid #b89c6c;background:#f3e3bd;font-weight:700}
+.msg{font-size:13px;color:#8a3f0c}
+.lst summary{cursor:pointer;font-size:14px;font-weight:700;padding:6px 0}
+.rg{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;overflow-wrap:anywhere}
+.rg small,.vuoto{color:#5a4a34}
+.rg button{border:0;background:none;font-size:18px;padding:8px 10px}
+#sync{font-size:12px;text-align:center;opacity:.8}
+#toast{position:fixed;left:14px;right:14px;bottom:16px;max-width:532px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;gap:12px;font-size:14px;z-index:5}
+#toast button{border:0;background:none;color:var(--acc);font-weight:700;padding:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="nav">
+  <a class="back" href="index.html">← Cassetto dei Giochi</a>
+  <button id="themeBtn" type="button"></button>
+</div>
+<div class="frame">
+<header><h1>🎯 Spettro</h1><span id="cnt"></span></header>
+<p id="wcap">Da dove viene la parola</p>
+<div id="chips"></div>
+<div class="board">
+<div id="opening">
+  <div id="desc">Esce una coppia di estremi: chi sceglie nasconde un punto sull'arco e dà una parola, gli altri spostano la lancetta per indovinarlo.</div>
+  <button id="via" type="button">▶ Via</button>
+  <div id="vmsg"></div>
+</div>
+<div id="card" hidden>
+  <div id="steps"><span id="s1">1 · Scegli</span><span id="s2">2 · Indovina</span><span id="s3">3 · Risultato</span></div>
+  <svg id="arc" viewBox="0 0 300 172" role="img" aria-label="Quadrante con fantasmino e lancetta">
+    <path d="M 14 150 A 136 136 0 0 1 286 150 L 286 162 L 14 162 Z" fill="#8a5a32" stroke="#5c3a1e" stroke-width="2"/>
+    <path d="M 20 150 A 130 130 0 0 1 280 150 Z" fill="#ecd9b0" stroke="#5c3a1e" stroke-width="1.5"/>
+    <path d="M 32.0 150.0 A 118 118 0 0 1 86.8 50.4" fill="none" stroke="#d98a45" stroke-width="20"/>
+    <path d="M 213.2 50.4 A 118 118 0 0 1 268.0 150.0" fill="none" stroke="#cf6f62" stroke-width="20"/>
+    <path d="M 42.0 150.0 A 108 108 0 0 1 258.0 150.0" fill="none" stroke="#8a5a32" stroke-width="1.5"/>
+    <path d="M 49.3 142.1 L 55.3 142.5 M 50.2 134.2 L 56.2 135.1 M 51.8 126.4 L 57.6 127.8 M 49.2 117.2 L 59.6 120.6 M 56.7 111.3 L 62.2 113.6 M 60.0 104.1 L 65.4 106.9 M 63.9 97.2 L 69.0 100.4 M 64.2 87.7 L 73.1 94.2 M 73.2 84.4 L 77.8 88.3 M 78.6 78.6 L 82.8 82.8 M 84.4 73.2 L 88.3 77.8 M 87.7 64.2 L 94.2 73.1 M 97.2 63.9 L 100.4 69.0 M 104.1 60.0 L 106.9 65.4 M 111.3 56.7 L 113.6 62.2 M 117.2 49.2 L 120.6 59.6 M 126.4 51.8 L 127.8 57.6 M 134.2 50.2 L 135.1 56.2 M 142.1 49.3 L 142.5 55.3 M 150.0 44.0 L 150.0 55.0 M 157.9 49.3 L 157.5 55.3 M 165.8 50.2 L 164.9 56.2 M 173.6 51.8 L 172.2 57.6 M 182.8 49.2 L 179.4 59.6 M 188.7 56.7 L 186.4 62.2 M 195.9 60.0 L 193.1 65.4 M 202.8 63.9 L 199.6 69.0 M 212.3 64.2 L 205.8 73.1 M 215.6 73.2 L 211.7 77.8 M 221.4 78.6 L 217.2 82.8 M 226.8 84.4 L 222.2 88.3 M 235.8 87.7 L 226.9 94.2 M 236.1 97.2 L 231.0 100.4 M 240.0 104.1 L 234.6 106.9 M 243.3 111.3 L 237.8 113.6 M 250.8 117.2 L 240.4 120.6 M 248.2 126.4 L 242.4 127.8 M 249.8 134.2 L 243.8 135.1 M 250.7 142.1 L 244.7 142.5 " stroke="#7a5230" stroke-width="1.4" fill="none"/>
+    <path d="M 150 62 V 130" stroke="#7a5230" stroke-width="1" opacity=".6"/>
+    <g id="bands"></g>
+    <g id="star" transform="translate(150 30)">
+      <path d="M -15 6 V -10 C -15 -20 -8 -25 0 -25 C 8 -25 15 -20 15 -10 V 6 C 15 10 13 12 9 12 L 0 24 L -9 12 C -13 12 -15 10 -15 6 Z" fill="#f3e3bd" stroke="#6b4423" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="-5.5" cy="-9" rx="2.8" ry="3.8" fill="#4a2f18"/><ellipse cx="5.5" cy="-9" rx="2.8" ry="3.8" fill="#4a2f18"/>
+      <ellipse cx="0" cy="2" rx="3" ry="4" fill="#4a2f18"/>
+    </g>
+    <g id="needle" transform="rotate(0 150 150)">
+      <path d="M 150 34 L 156 146 H 144 Z" fill="#1b3a42" stroke="#f3e3bd" stroke-width="1.5" stroke-linejoin="round"/>
+    </g>
+    <circle cx="150" cy="150" r="20" fill="#b98a45" stroke="#5c3a1e" stroke-width="3"/>
+    <circle cx="150" cy="150" r="12" fill="#d9b46a" stroke="#7a5230" stroke-width="2"/>
+    <circle cx="150" cy="150" r="4" fill="#7a5230"/>
+  </svg>
+  <div id="ext"><b id="ea"></b><b id="eb"></b></div>
+  <button id="sw" type="button">🔀 Cambia spettro</button>
+  <div class="wbox">
+    <div id="wordin"><label class="wt" for="wIn">Scrivi la parola per questo spettro</label><div id="wrow"><input class="in" id="wIn" maxlength="30" placeholder="Inserisci parola..." autocomplete="off"><button id="rw" type="button" aria-label="Proponi un'altra parola">↻</button></div></div>
+    <div id="wordrow"><span id="word"></span></div>
+    <div id="sub"></div>
+  </div>
+  <div id="istr"></div>
+  <div id="hint"></div>
+</div>
+<input type="range" id="rng" min="0" max="100" step="1" value="50" hidden aria-label="Posizione">
+<div id="bar" hidden><button id="back" type="button">↩ Ricomincia</button><button id="next" type="button">Blocca</button></div>
+<div id="bnote" hidden></div>
+<details id="gest">
+  <summary>Gestisci lo spettro</summary>
+  <div class="blk">
+    <h3>Aggiungi uno spettro</h3>
+    <input class="in" id="na" placeholder="Estremo a sinistra (es. Divertente)" maxlength="40">
+    <input class="in" id="nb" placeholder="Estremo a destra (es. Noioso)" maxlength="40">
+    <button class="sm" id="salva" type="button">Aggiungi spettro</button>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+  <div class="blk">
+    <h3>Aggiungi una parola</h3>
+    <input class="in" id="nw" placeholder="Parola (es. Pizza)" maxlength="40">
+    <select class="in" id="nk" aria-label="Categoria della parola"></select>
+    <button class="sm" id="salvaw" type="button">Aggiungi parola</button>
+    <div class="msg" id="msgw" role="status"></div>
+  </div>
+  <div class="blk">
+    <h3>Tutti gli spettri</h3>
+    <div class="lst" id="listaS"></div>
+  </div>
+  <div class="blk">
+    <h3>Tutte le parole</h3>
+    <div class="lst" id="listaW"></div>
+  </div>
+  <div id="sync">Solo su questo browser.</div>
+</details>
+</div>
+</div>
+<div id="toast"><span id="ttxt">Elemento eliminato</span><button id="annulla" type="button">ANNULLA</button></div>
+</div>
+
+<script>
+const UNDO_MS=6000; // durata del tasto ANNULLA
+
+/* Spettri generici: sempre due estremi senza argomento */
+const PAIRS=[
+ ["Divertente","Noioso"],["Stressante","Rilassante"],["Utile","Inutile"],["Facile","Difficile"],["Bello","Brutto"],
+ ["Buono","Cattivo"],["Caldo","Freddo"],["Veloce","Lento"],["Costoso","Economico"],["Normale","Strano"],
+ ["Sopravvalutato","Sottovalutato"],["Pericoloso","Sicuro"],["Imbarazzante","Figo"],["Da soli","In compagnia"],
+ ["Serio","Ridicolo"],["Spaventoso","Rassicurante"],["Famoso","Sconosciuto"],["Moderno","Antico"],
+ ["Rumoroso","Silenzioso"],["Dolce","Amaro"],["Grande","Piccolo"],["Pesante","Leggero"],["Romantico","Poco romantico"],
+ ["Da evitare","Da provare"],["Prevedibile","Sorprendente"],["Sano","Malsano"],["Elegante","Volgare"],
+ ["Memorabile","Dimenticabile"],["Fortunato","Sfortunato"],["Pulito","Sporco"]
+];
+
+/* Parole di prova (poche, per categoria) */
+const WORDS={
+ cibo:{n:"🍕 Cibo",w:["Pizza","Gelato","Sushi","Cavolfiore","Nutella","Pasta al forno"]},
+ luoghi:{n:"📍 Luoghi",w:["Mare","Aeroporto","Biblioteca","Supermercato","Montagna","Discoteca"]},
+ animali:{n:"🐾 Animali",w:["Gatto","Squalo","Panda","Piccione","Delfino","Ragno"]},
+ oggetti:{n:"🧰 Oggetti",w:["Smartphone","Ombrello","Sveglia","Monopattino","Cuscino","Chiavi"]},
+ attivita:{n:"🏃 Attività",w:["Karaoke","Palestra","Cucinare","Fare la fila","Campeggio","Guidare"]}
+};
+
+const $=i=>document.getElementById(i);
+const nid=()=>'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hid=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36)};
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* Spettri e parole: p = spettro {a,b}, w = parola {k,w}. t = testo che identifica un elemento di base eliminato. */
+const mkP=o=>({id:String(o.id||nid()),a:String(o.a),b:String(o.b),t:o.a+'|'+o.b,kind:'p',custom:true});
+const mkW=o=>({id:String(o.id||nid()),k:o.k,w:String(o.w),t:'§'+o.k+'|'+o.w,kind:'w',custom:true});
+const BASEP=PAIRS.map(([a,b])=>({id:'b'+hid(a+'|'+b),a,b,t:a+'|'+b,kind:'p'}));
+const BASEW=[];Object.entries(WORDS).forEach(([k,c])=>c.w.forEach(w=>BASEW.push({id:'w'+hid(k+'|'+w),k,w,t:'§'+k+'|'+w,kind:'w'})));
+
+/* Stato salvato in questo browser (27/12: niente database) */
+const KEY='cassetto-giochi:spettro'; // 27/12: prefisso del Cassetto
+let S={custom:[],hidden:[],words:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(r&&Array.isArray(r.custom)&&Array.isArray(r.hidden)){
+    S.custom=r.custom.filter(o=>o&&o.a&&o.b).map(mkP);
+    S.hidden=r.hidden.map(String);
+    S.words=(Array.isArray(r.words)?r.words:[]).filter(o=>o&&o.w&&WORDS[o.k]).map(mkW);
+  }}catch(e){}
+const setSync=t=>{$('sync').textContent=t};
+// 27/12: se il browser blocca la memoria lo si legge in fondo alla pagina
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify({custom:S.custom.map(({id,a,b})=>({id,a,b})),hidden:S.hidden,words:S.words.map(({id,k,w})=>({id,k,w}))}))}catch(e){setSync('Non salvato: memoria del browser bloccata.')}};
+
+/* Semicerchio */
+const CX=150,CY=150,R=120;
+const pt=(p,r)=>{const a=(-90+p*1.8)*Math.PI/180;return [CX+r*Math.sin(a),CY-r*Math.cos(a)]};
+const band=(p1,p2,r,w,col,op)=>{
+  p1=Math.max(0,p1);p2=Math.min(100,p2);
+  const [x1,y1]=pt(p1,r),[x2,y2]=pt(p2,r);
+  return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`;
+};
+const drawBands=c=>{$('bands').innerHTML=c==null?'':band(c-14,c+14,118,22,'#2f6b73',.35)+band(c-8,c+8,118,22,'#2f6b73',.65)+band(c-3,c+3,118,22,'#1e4a52',1) /* 27/12: fasce sul quadrante */};
+const clamp=p=>Math.max(0,Math.min(100,p));
+
+/* Mazzi. Le voci usate restano usate cambiando categoria: si azzerano solo riaprendo la pagina
+   o quando finiscono quelle della categoria scelta. Una voce saltata (Cambia spettro, ↻) non conta come usata;
+   conta come usata quando si preme "Blocca e nascondi". */
+const poolP=()=>BASEP.concat(S.custom).filter(o=>!S.hidden.includes(o.t));
+const poolWAll=()=>BASEW.concat(S.words).filter(o=>!S.hidden.includes(o.t));
+let wcat="none"; // none = la scrivo io, all = tutte, altrimenti la categoria
+const poolW=()=>wcat==='none'?[]:poolWAll().filter(o=>wcat==='all'||o.k===wcat);
+const usedP=new Set(),usedW=new Set();
+let restP=[],restW=[],curP=null,curWo=null,curWord='',flip=false,tg=null,needlePos=50,phase=0,rimP=false,rimW=false;
+
+function newRest(rest,pool,used,cur){return shuffle(pool.filter(o=>!used.has(o.id)&&!(cur&&cur.id===o.id)))}
+function refill(rest,pool,used,cur){
+  const ids=new Set(pool.map(o=>o.id));
+  rest=rest.filter(o=>ids.has(o.id)&&!used.has(o.id));
+  pool.forEach(o=>{if(!used.has(o.id)&&!(cur&&cur.id===o.id)&&!rest.some(y=>y.id===o.id))rest.splice(rnd(rest.length+1),0,o)});
+  return rest;
+}
+function refillAll(){restP=refill(restP,poolP(),usedP,curP);restW=refill(restW,poolW(),usedW,curWo)}
+/* pesca dal mazzo; se è vuoto rimescola quelli della categoria. Restituisce [voce, rimescolato] */
+function pesca(rest,pool,used,cur){
+  let rim=false;
+  if(!rest.length){
+    if(!pool.length)return [null,[],false];
+    pool.forEach(o=>used.delete(o.id));
+    rest=shuffle(pool.filter(o=>pool.length===1||!(cur&&o.id===cur.id)));rim=true;
+  }
+  const o=rest.shift();
+  return [o,rest,rim];
+}
+function drawP(){const [o,r,rim]=pesca(restP,poolP(),usedP,curP);curP=o;restP=r;rimP=rim}
+function drawW(){
+  if(wcat==='none'){curWo=null;rimW=false;return}
+  const [o,r,rim]=pesca(restW,poolW(),usedW,curWo);curWo=o;restW=r;rimW=rim;
+}
+
+/* Disegna lo stato attuale */
+function notaBarra(){
+  const n=$('next');
+  $('bnote').textContent=!curP?'':phase===1?(n.disabled?'«Blocca e nascondi» si attiva quando hai posizionato il fantasmino e scritto la parola.':''):phase===2?'«Rivela» mostra dove era il fantasmino. «Ricomincia» torna all\'inizio di questo spettro.':'';
+}
+function vista(){
+  const op=phase===0;
+  $('opening').hidden=!op;
+  ['card','rng','bar','bnote'].forEach(i=>{$(i).hidden=op});
+  if(op){
+    const n=poolP().length;
+    $('cnt').textContent=n+(n===1?' spettro':' spettri');
+    $('via').disabled=!n;
+    $('vmsg').textContent=n?'':'Nessuno spettro disponibile. Aggiungine uno qui sotto.';
+    return;
+  }
+  const d=curP;
+  [$('s1'),$('s2'),$('s3')].forEach((e,i)=>{e.classList.toggle('on',i+1===phase);e.classList.toggle('ok',i+1<phase)});
+  if(!d){
+    $('sub').textContent='';$('ea').textContent="";$('eb').textContent="";$('sw').style.display='none';$('wordrow').style.display='none';$('wordin').style.display='none';
+    $('istr').className='';$('istr').style.display='';$('istr').textContent="Nessuno spettro disponibile. Aggiungine uno qui sotto.";
+    $('hint').textContent="";$('star').style.display='none';$('needle').style.display='none';$('bands').innerHTML='';
+    $('rng').disabled=true;$('next').disabled=true;$('back').disabled=true;$('cnt').textContent="";$('bnote').textContent='';
+    return;
+  }
+  $('ea').textContent=flip?d.b:d.a;$('eb').textContent=flip?d.a:d.b;
+  $('hint').textContent=rimP?"Spettri finiti: rimescolati.":rimW?"Parole finite: rimescolate.":(d.custom?"Spettro tuo.":"");
+  $('cnt').textContent=restP.length+(restP.length===1?' spettro rimasto':' spettri rimasti'); // 27/12: come nel layout
+  $('back').disabled=false;$('back').style.display=phase===2?'':'none';
+  const w=(curWord||'').trim();
+  $('wordrow').style.display=(phase>1&&w)?'flex':'none';
+  if(phase>1)$('word').textContent=w;
+  const star=$('star'),needle=$('needle'),istr=$('istr'),next=$('next'),rng=$('rng');
+  $('sub').textContent=phase===1?'Posiziona il fantasmino e scrivi una parola riferita a quel punto.':phase===2?'Sposta la lancetta dove pensi sia il fantasmino.':'';
+  istr.className='';istr.style.display='none';$('wordin').style.display='none';$('sw').style.display=phase===1?'':'none';
+  if(phase===1){
+    const placed=tg!=null,p=placed?tg:50,[x,y]=pt(p,R);
+    star.style.display='';star.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);star.style.opacity=placed?1:.6; // 27/12: visibile anche prima di posizionarlo
+    needle.style.display='none';$('bands').innerHTML='';
+    $('wordin').style.display='flex';
+    $('rw').style.display=wcat==='none'?'none':'';
+    if(document.activeElement!==$('wIn'))$('wIn').value=curWord||'';
+    next.textContent="🔒 Blocca e nascondi";next.disabled=!(placed&&w.length>=2);
+    rng.value=Math.round(p);rng.disabled=false;rng.setAttribute('aria-label','Posizione del tuo segreto');
+  }else if(phase===2){
+    star.style.display='none';$('bands').innerHTML='';
+    needle.style.display='';needle.setAttribute('transform',`rotate(${-90+needlePos*1.8} ${CX} ${CY})`);
+    next.textContent="👀 Rivela";next.disabled=false;
+    rng.value=Math.round(needlePos);rng.disabled=false;rng.setAttribute('aria-label','Posizione della lancetta');
+  }else{
+    const [x,y]=pt(tg,R);
+    star.style.display='';star.style.opacity=1;star.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    needle.style.display='';needle.setAttribute('transform',`rotate(${-90+needlePos*1.8} ${CX} ${CY})`);
+    drawBands(tg);
+    const k=Math.abs(needlePos-tg);
+    istr.className='big';istr.style.display='';
+    istr.textContent=k<=3?"🎯 Centro perfetto!":k<=8?"🔥 Quasi!":k<=14?"👍 Vicino":"❄️ Fuori bersaglio";
+    next.textContent="Prossimo spettro →";next.disabled=false;rng.disabled=true;rng.value=Math.round(needlePos);
+  }
+  notaBarra();
+}
+/* Nuovo spettro (e nuova parola se la categoria la prevede) */
+function nuovoTurno(){
+  drawP();flip=Math.random()<.5;tg=null;needlePos=50;phase=1;
+  drawW();curWord=curWo?curWo.w:'';
+  vista();rimP=false;rimW=false;
+}
+function via(){if(!poolP().length)return;nuovoTurno()}
+function setVal(p){
+  if(!curP)return;p=clamp(p);
+  if(phase===1)tg=p;else if(phase===2)needlePos=p;else return;
+  vista();
+}
+function avanti(){
+  if(phase===1){
+    const w=(curWord||'').trim();
+    if(curP&&tg!=null&&w.length>=2){
+      curWord=w;usedP.add(curP.id);
+      if(curWo&&w===curWo.w)usedW.add(curWo.id);
+      phase=2;needlePos=50;vista();
+    }
+  }
+  else if(phase===2){phase=3;vista()}
+  else nuovoTurno();
+}
+function ricomincia(){phase=1;tg=null;needlePos=50;vista()}
+function cambiaSpettro(){
+  if(phase!==1||!curP)return;
+  const old=curP;
+  if(!usedP.has(old.id))restP.splice(rnd(restP.length+1),0,old);
+  curP=null;drawP();
+  if(curP===old&&restP.length){restP.push(curP);curP=restP.shift()}
+  flip=Math.random()<.5;tg=null;
+  vista();rimP=false;
+}
+function cambiaParola(){
+  if(phase!==1||wcat==='none')return;
+  const old=curWo;
+  if(old&&!usedW.has(old.id))restW.splice(rnd(restW.length+1),0,old);
+  curWo=null;drawW();
+  if(old&&curWo===old&&restW.length){restW.push(curWo);curWo=restW.shift()}
+  curWord=curWo?curWo.w:'';
+  vista();rimW=false;
+}
+function setWcat(k){
+  wcat=k;
+  document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.f===k));
+  curWo=null;restW=newRest(restW,poolW(),usedW,null);
+  if(phase===1){
+    if(k==='none'){curWord=''}
+    else{drawW();curWord=curWo?curWo.w:''}
+    vista();rimW=false;
+  }
+}
+
+/* Input: trascina sull'arco o usa lo slider */
+const svg=$('arc');let drag=false;
+function daEvento(e){
+  const r=svg.getBoundingClientRect(),k=300/r.width;
+  const dx=(e.clientX-r.left)*k-CX,dy=CY-(e.clientY-r.top)*k;
+  const ang=dy<0?(dx<0?-90:90):Math.atan2(dx,dy)*180/Math.PI;
+  setVal((Math.max(-90,Math.min(90,ang))+90)/1.8);
+}
+svg.addEventListener('pointerdown',e=>{if(phase===3||phase===0||!curP)return;drag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}daEvento(e)});
+svg.addEventListener('pointermove',e=>{if(drag)daEvento(e)});
+['pointerup','pointercancel'].forEach(t=>svg.addEventListener(t,()=>{drag=false}));
+$('rng').addEventListener('input',()=>setVal(+$('rng').value));
+
+/* Eliminare, con annulla: ANNULLA ripristina tutti gli elementi eliminati finché il messaggio resta visibile (UNDO_MS dall'ultima) */
+let eliminati=[],toastT=null;
+function toast(on){$('toast').style.display=on?'flex':'none';clearTimeout(toastT);if(on)toastT=setTimeout(()=>{$('toast').style.display='none';eliminati=[]},UNDO_MS)}
+function nascondi(o){
+  if(o.custom){
+    if(o.kind==='p')S.custom=S.custom.filter(x=>x.id!==o.id); // 27/12: senza database
+    else S.words=S.words.filter(x=>x.id!==o.id);
+  }else if(!S.hidden.includes(o.t))S.hidden.push(o.t);
+  eliminati.push(o);
+  const n=eliminati.length;
+  $('ttxt').textContent=n===1?'Elemento eliminato':n+' elementi eliminati';
+  toast(true);
+  saveLocal();refillAll();renderGest();vista();
+}
+function ripristina(o){
+  if(o.custom){
+    if(o.kind==='p'){if(!S.custom.some(x=>x.id===o.id))S.custom.push(o)} // 27/12: senza database
+    else if(!S.words.some(x=>x.id===o.id))S.words.push(o);
+  }else{const i=S.hidden.indexOf(o.t);if(i>=0)S.hidden.splice(i,1)}
+}
+function annulla(){
+  const k=eliminati;eliminati=[];toast(false);
+  k.forEach(ripristina);
+  saveLocal();refillAll();renderGest();vista();
+}
+
+/* Aggiungere spettri e parole */
+function aggiungi(){
+  const a=$('na').value.trim(),b=$('nb').value.trim();
+  if(a.length<2||b.length<2){$('msg').textContent="Scrivi entrambi gli estremi.";return}
+  const o=mkP({a,b});
+  S.custom.push(o);saveLocal(); // 27/12: senza database
+  $('na').value='';$('nb').value='';$('msg').textContent="Spettro aggiunto ✓";
+  refillAll();renderGest();vista();
+}
+function aggiungiParola(){
+  const w=$('nw').value.trim(),k=$('nk').value;
+  if(w.length<2){$('msgw').textContent="Scrivi la parola.";return}
+  if(poolWAll().some(x=>x.k===k&&x.w.toLowerCase()===w.toLowerCase())){$('msgw').textContent="C'è già in questa categoria.";return}
+  const o=mkW({k,w});
+  S.words.push(o);saveLocal(); // 27/12: senza database
+  $('nw').value='';$('msgw').textContent="Aggiunta in "+WORDS[k].n+" ✓";
+  refillAll();renderGest();
+}
+
+/* Elenchi in fondo: tutti gli spettri e tutte le parole per categoria, con ✕ su ognuno */
+const aperti=new Set();
+function riga(testo,tua,o){
+  const r=document.createElement('div');r.className='rg';
+  const s=document.createElement('span');s.textContent=testo;
+  if(tua){const m=document.createElement('small');m.textContent=' (tuo)';s.appendChild(m)}
+  const b=document.createElement('button');b.type='button';b.textContent='✕';b.setAttribute('aria-label','Elimina: '+testo);b.onclick=()=>nascondi(o);
+  r.appendChild(s);r.appendChild(b);return r;
+}
+function gruppo(key,titolo,items,mk){
+  const d=document.createElement('details');d.open=aperti.has(key);
+  d.addEventListener('toggle',()=>{d.open?aperti.add(key):aperti.delete(key)});
+  const s=document.createElement('summary');s.textContent=titolo+' · '+items.length;d.appendChild(s);
+  items.forEach(o=>d.appendChild(mk(o)));
+  return d;
+}
+function renderGest(){
+  const LS=$('listaS');LS.textContent='';
+  const ps=poolP();
+  if(!ps.length){const v=document.createElement('div');v.className='vuoto';v.textContent='Nessuno.';LS.appendChild(v)}
+  else LS.appendChild(gruppo('_p','Spettri',ps,o=>riga(o.a+' ↔ '+o.b,o.custom,o)));
+  const LW=$('listaW');LW.textContent='';
+  const ws=poolWAll();
+  if(!ws.length){const v=document.createElement('div');v.className='vuoto';v.textContent='Nessuna.';LW.appendChild(v)}
+  Object.entries(WORDS).forEach(([k,c])=>{
+    const items=ws.filter(o=>o.k===k);
+    if(items.length)LW.appendChild(gruppo(k,c.n,items,o=>riga(o.w,o.custom,o)));
+  });
+}
+
+/* Avvio: "La scrivo io" e "Tutte" in una riga a parte, poi le categorie. All'apertura è selezionata "La scrivo io". */
+const chips=$('chips');
+function chip(k,n){const b=document.createElement('button');b.type='button';b.className='chip'+(k==="none"?' on':'');b.dataset.f=k;b.textContent=n;b.onclick=()=>setWcat(k);chips.appendChild(b)}
+chip("none","✍️ La scrivo io");chip("all","🎲 Tutte");
+const dv=document.createElement('div');dv.className='dv';chips.appendChild(dv);
+Object.entries(WORDS).forEach(([k,c])=>chip(k,c.n));
+$('nk').innerHTML=Object.entries(WORDS).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
+$('rw').onclick=cambiaParola;
+$('wIn').addEventListener('input',()=>{curWord=$('wIn').value;$('next').disabled=!(phase===1&&curP&&tg!=null&&curWord.trim().length>=2);notaBarra()});
+$('via').onclick=via;$('sw').onclick=cambiaSpettro;$('next').onclick=avanti;$('back').onclick=ricomincia;$('salva').onclick=aggiungi;$('salvaw').onclick=aggiungiParola;$('annulla').onclick=annulla;
+restP=newRest(restP,poolP(),usedP,null);
+renderGest();vista(); // 27/12: avvio senza database
+</script>
+</body>
+</html>
