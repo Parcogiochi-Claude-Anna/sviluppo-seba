@@ -85,7 +85,7 @@ All'avvio i dati salvati col vecchio prefisso `seba-giochini:` vengono copiati.
  
 ## Regole dei giochi
 Ognuna vale solo dove esiste la cosa a cui si riferisce.
-- Una o due frasi su come si gioca, visibili solo all'apertura (in Passa la bomba anche durante il round).
+- Una o due frasi su come si gioca, sempre visibili, anche durante il round.
 - All'apertura nessuna voce del gioco in vista: categorie, opzioni e tasto Via.
 - "Tutte" selezionata all'apertura e, di norma, su una riga a parte (in DomandeAGhiaccio per ora è in fila con le altre).
 - Aggiunta ed eliminazione delle voci in una sola tendina chiusa; niente tasti "elimina" vicino al gioco.
