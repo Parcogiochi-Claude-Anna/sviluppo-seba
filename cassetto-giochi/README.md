@@ -23,6 +23,8 @@ Regole comuni: [README di sviluppo-seba](https://github.com/Parcogiochi-Claude-A
 | `passalabomba.html` | Gioco, con la sua scheda nei `meta` |
 | `spettro.html` | Gioco, con la sua scheda nei `meta` |
 | `dieci.html` | Gioco È un 10 ma…, con la sua scheda nei `meta` |
+| `taboo.html` | Gioco, con la sua scheda nei `meta` |
+| `headsup.html` | Gioco, con la sua scheda nei `meta` |
 | `info.json` | Scheda del progetto letta dall'elenco di `sviluppo-seba` |
 | `README.md` | Questo file |
  
@@ -51,7 +53,7 @@ Ogni gioco porta i propri dati in cima al suo file. La pagina principale li legg
 3. In `index.html`, nell'elenco `LIST`, scrivi il nome del file. Se il gioco ha già una voce provvisoria, sostituiscila con il nome del file e tieni lo stesso `id`.
 4. Aggiorna `info.json` (`data`, `modifica`).
  
-Voci provvisorie da portare: `headsup` (Heads Up!).
+Voci provvisorie da portare: nessuna.
  
 ## Come funziona la pagina principale
 - Intestazione fissa: titolo, tema, filtro a scelta multipla, **Sposta**.
@@ -74,6 +76,8 @@ Prefisso `cassetto-giochi:` in `localStorage`. Valgono solo per quel dispositivo
 | `bomba` | temi aggiunti ed eliminati e durata di Passa la bomba |
 | `spettro` | spettri e parole aggiunti ed eliminati di Spettro |
 | `dieci` | parole aggiunte ed eliminate di È un 10 ma… |
+| `taboo` | carte aggiunte ed eliminate e durata di Taboo |
+| `headsup` | parole aggiunte ed eliminate e durata di Heads Up! |
  
 All'avvio i dati salvati col vecchio prefisso `seba-giochini:` vengono copiati.
  
@@ -97,6 +101,5 @@ Ognuna vale solo dove esiste la cosa a cui si riferisce.
  
 ## Punti aperti
 - "Tutte" in DomandeAGhiaccio: riga a parte o in fila.
-- Prossimo gioco da portare.
 - Da provare sul telefono: pressione lunga, Sposta, tema.
  
