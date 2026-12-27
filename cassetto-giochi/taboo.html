@@ -7,12 +7,12 @@
 <meta name="gioco:id" content="taboo">
 <meta name="gioco:titolo" content="Taboo">
 <meta name="gioco:descrizione" content="Fai indovinare la parola senza dire quelle vietate">
-<meta name="gioco:icona" content="🚫">
+<meta name="gioco:icona" content="🔮">
 <meta name="gioco:giocatori" content="2+">
 <meta name="gioco:timer" content="no">
 <meta name="gioco:etichetta" content="Pubblicato">
 <meta name="gioco:colore" content="#f59e0b">
-<title>🚫 Taboo</title>
+<title>🔮 Taboo</title>
 <script>
 // 26/12/2026 · Seba (con Claude): tema chiaro/scuro condiviso con il Cassetto dei Giochi.
 const THEME_KEY='cassetto-giochi:theme';
@@ -35,90 +35,95 @@ addEventListener('DOMContentLoaded',()=>{
 addEventListener('pageshow',()=>applyTheme());
 </script>
 <style>
-/* 26/12: colori del layout di Gemini, tema scelto dal tasto */
-:root{color-scheme:light;--bg:#f6f8fa;--fg:#1f2328;--mut:#656d76;--card:#fff;--line:#d0d7de;--acc:#e65100;--accfg:#fff;--no:#cf222e;--nobg:#ffebe9;--yes:#1a7f37;--yesbg:#dafbe1;--pill:#eff2f5;--toacc:#ffa657}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d1117;--fg:#f0f6fc;--mut:#8b949e;--card:#161b22;--line:#30363d;--acc:#ff7a1a;--accfg:#0d1117;--no:#f85149;--nobg:#f8514926;--yes:#3fb950;--yesbg:#3fb95026;--pill:#21262d;--toacc:#b84500}
+/* 27/12/2026 · Seba (con Claude): veste "Il Grimorio della Strega" da layout Gemini. Solo grafica. */
+:root{color-scheme:light;--bg:#efe8f6;--bg2:#e0d4ee;--fg:#2a1a48;--mut:#655580;--panel:#faf6ff;--line:#b08d45;--gold:#80601c;--paper:#fbf3df;--ink:#2a1a48;--inkmut:#765a23;--acc:#1f7657;--acc2:#155c43;--onacc:#fff6dc;--no:#b3263a;--nobg:#fbe3e6;--yes:#17603f;--yesbg:#dcf0e5}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181030;--bg2:#2a1b4e;--fg:#f3e9d2;--mut:#b7aad2;--panel:#231743;--line:#8d713a;--gold:#dfbd70;--paper:#f6ead0;--acc:#2a8f68;--acc2:#1b6248;--no:#ff8091;--nobg:#ff5a7022;--yes:#6fd6a8;--yesbg:#3fb98a22}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;min-height:100dvh;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif;padding:12px 14px 90px}
+body{margin:0;min-height:100dvh;background:radial-gradient(circle at 50% 0,var(--bg2),var(--bg) 65%) fixed,var(--bg);color:var(--fg);font:16px/1.4 Georgia,"Times New Roman",serif;padding:8px 14px 90px}
 .app{max-width:540px;margin:0 auto}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-button{font:inherit;color:inherit;cursor:pointer}
-.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.back{color:var(--mut);text-decoration:none;font-size:14px;padding:8px 0}
-#themeBtn{min-width:44px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
-h1{font-size:21px;font-weight:800;margin:0}
-.pills{display:flex;align-items:center;gap:6px}
-.pills button,#cnt{height:40px;min-width:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--pill);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;white-space:nowrap}
-#cnt{color:var(--mut)}
-#tbtn{color:var(--acc);border-color:var(--acc)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:active{transform:scale(.98)}
+.back{display:inline-block;color:var(--mut);text-decoration:none;font-size:13px;padding:4px 0 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px color-mix(in srgb,var(--line) 45%,transparent)}
+h1{font-size:28px;line-height:1.1;margin:0;color:var(--gold)}
+header p{margin:0;font-size:13px;color:var(--mut)}
+#themeBtn{flex:none;width:48px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+.pills{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pills button,#cnt{min-height:40px;min-width:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:14px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tbtn{color:var(--gold);font-weight:700}
 #tbtn.pau{border-style:dashed}
 #tbtn.low,#tbtn.fine{color:var(--no);border-color:var(--no);background:var(--nobg)}
-#tpan{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 0 12px}
-#tpan button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--pill);font-weight:700}
-#tpan #tgo{width:auto;padding:0 16px;border-radius:999px;background:var(--acc);border-color:var(--acc);color:var(--accfg)}
-#dur{width:70px;height:44px;text-align:center;font:inherit;font-size:18px;font-weight:700;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-#tmsg{text-align:center;color:var(--no);font-weight:700;margin:0 0 10px}
-.box,.blk{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px;margin-bottom:12px}
+#tpan{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 0 10px}
+#tpan button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-weight:700}
+#tpan #tgo{width:auto;padding:0 16px;border-radius:999px;background:var(--acc);color:var(--onacc)}
+#dur{width:70px;height:44px;text-align:center;font-size:18px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+#tmsg{text-align:center;color:var(--no);font-weight:700;margin:0 0 8px}
+#desc{margin:0 0 10px;text-align:center;font-size:14px;font-style:italic;color:var(--mut)}
+.box,.blk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:12px}
 .box{text-align:center}
-.box h2{font-size:17px;margin:0 0 4px}
-.box p{color:var(--mut);font-size:14px;margin:0 0 14px}
-.main{display:block;width:100%;font-size:19px;font-weight:800;padding:18px;border-radius:16px;border:0;background:var(--acc);color:var(--accfg)!important}
+.box h2{font-size:20px;margin:0 0 14px}
+.main{display:block;width:100%;font-size:21px;font-weight:700;padding:17px;border-radius:12px;border:1px solid var(--gold);background:linear-gradient(var(--acc),var(--acc2));color:var(--onacc)!important;box-shadow:inset 0 0 0 3px #dfbd7055}
 .main:disabled,.sm:disabled{opacity:.4}
 #vmsg{color:var(--mut);font-size:13px;margin-top:8px}
 #vmsg:empty{display:none}
-#face{box-shadow:0 0 18px color-mix(in srgb,var(--acc) 30%,transparent);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
-.lab{display:table;margin:0 auto;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:4px 12px}
-#word{font-size:clamp(30px,9vw,40px);line-height:1.1;font-weight:800;text-align:center;color:var(--acc);margin:10px 0 14px;overflow-wrap:anywhere}
-.ban{text-align:center;background:var(--nobg);color:var(--no);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:7px;border-radius:12px;margin-bottom:8px}
-#vlist{display:flex;flex-direction:column;gap:6px}
-#vlist div{text-align:center;background:var(--pill);border:1px solid var(--line);border-radius:12px;font-size:clamp(17px,5vw,20px);font-weight:600;padding:8px;overflow-wrap:anywhere}
-#hint{color:var(--mut);font-size:12px;text-align:center;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
-#bar{display:grid;grid-template-columns:1fr 1.8fr;gap:10px}
-#bar button,#fr{border-radius:16px;padding:17px 12px;border:1px solid var(--line);background:var(--card);font-weight:700}
-#bar #ok{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
-#fr{display:block;width:100%;margin-top:14px;padding:13px;color:var(--mut)}
-#res .box h2{font-size:22px;margin-bottom:14px}
-#res .blk{text-align:left;border-radius:16px;padding:12px 14px}
+/* pergamena con angoli dorati */
+#face{position:relative;background:radial-gradient(ellipse at center,var(--paper) 60%,#e6d3a8);color:var(--ink);border:2px solid #b8934a;border-radius:8px;padding:18px 18px 10px;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px #b8934a88,0 0 24px color-mix(in srgb,var(--acc) 35%,transparent)}
+.corner{position:absolute;width:38px;height:38px;fill:none;stroke:#b8934a;stroke-width:1.5}
+.corner.tl{top:9px;left:9px}.corner.tr{top:9px;right:9px;transform:scaleX(-1)}
+.corner.bl{bottom:9px;left:9px;transform:scaleY(-1)}.corner.br{bottom:9px;right:9px;transform:scale(-1)}
+.lab{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--inkmut)}
+#word{font-size:clamp(32px,10vw,46px);line-height:1.1;font-weight:700;text-transform:uppercase;margin:2px 0 4px;overflow-wrap:anywhere}
+.sep{display:flex;align-items:center;justify-content:center;gap:10px;color:#a27f36;font-size:14px}
+.sep::before,.sep::after{content:"";height:1px;width:28%;background:linear-gradient(90deg,transparent,#b8934a,transparent)}
+.ban{font-size:20px;font-weight:700;font-variant:small-caps;color:#1c6b4e;margin:4px 0 2px}
+#vlist div{font-size:clamp(18px,5.2vw,21px);padding:5px 8px;overflow-wrap:anywhere}
+#vlist div+div{background:linear-gradient(90deg,transparent,#b8934a99,transparent) top/70% 1px no-repeat}
+#hint{color:var(--inkmut);font-size:12px;margin-top:6px}
+#bar{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}
+#bar button,#fr{border-radius:10px;padding:15px 10px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:18px;box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px color-mix(in srgb,var(--line) 55%,transparent)}
+#bar #ok{background:linear-gradient(var(--acc),var(--acc2));color:var(--onacc);box-shadow:inset 0 0 0 3px #dfbd7055,0 0 14px color-mix(in srgb,var(--acc) 55%,transparent)}
+#fr{display:block;width:60%;margin:14px auto 0;padding:12px;font-size:16px}
+#res .box h2{font-size:22px}
+#res .blk{text-align:left;border-radius:12px;padding:12px 14px}
 #res .yes{background:var(--yesbg)}
 #res .no{background:var(--nobg)}
 #res h3{font-size:13px;text-transform:uppercase;margin:0 0 4px}
-#res .yes h3{color:var(--yes)} /* 26/12: titolo verde */
-#res .no h3{color:var(--no)} /* 26/12: titolo rosso */
+#res .yes h3{color:var(--yes)}
+#res .no h3{color:var(--no)}
 #res .it{padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-#toast{position:fixed;left:14px;right:14px;bottom:16px;max-width:512px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;gap:12px;font-size:14px;z-index:5}
-#toast button{font-weight:700;border:0;background:none;color:var(--toacc);padding:8px}
-#gest{margin-top:28px}
-#gest>summary{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-weight:600;font-size:15px;cursor:pointer}
+#toast{position:fixed;left:14px;right:14px;bottom:16px;max-width:512px;margin:0 auto;background:var(--paper);color:var(--ink);border:2px solid #b8934a;border-radius:12px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;gap:12px;font-size:14px;z-index:5}
+#toast button{font-weight:700;border:0;background:none;color:#1c6b4e;padding:8px}
+#gest{margin-top:22px}
+#gest>summary{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-weight:700;cursor:pointer}
 #gest[open]>summary{margin-bottom:12px}
-.blk{display:grid;gap:10px;border-radius:16px}
-.blk h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0}
-.in{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--pill);color:var(--fg)}
-.sm{font-weight:600;border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--pill)}
-#msg{font-size:13px;color:var(--acc)}
-#lista summary{cursor:pointer;font-size:14px;font-weight:600}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.blk{display:grid;gap:10px}
+.blk h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0}
+.in{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.sm{font-weight:700;border-radius:10px;padding:12px;border:1px solid var(--line);background:var(--bg)}
+#msg{font-size:13px;color:var(--gold)}
+#lista summary{cursor:pointer;font-size:14px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
 .row small,.vt{color:var(--mut)}
 .row button{border:0;background:none;color:var(--mut);font-size:18px;padding:8px 10px}
-#sync{font-size:12px;color:var(--mut);text-align:center}
+#sync{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="nav">
-  <a class="back" href="index.html">← Cassetto dei Giochi</a> <!-- 26/12: torna al Cassetto, non alla home del repository -->
+<a class="back" href="index.html">← Cassetto dei Giochi</a>
+<header> <!-- 27/12: intestazione del Grimorio -->
+  <div><h1>🔮 Taboo</h1><p>Il Grimorio della Strega</p></div>
   <button id="themeBtn" type="button"></button>
-</div>
-<header>
-  <h1>🚫 Taboo</h1>
-  <div class="pills">
+</header>
+<div class="pills">
     <button id="tbtn" type="button">⏱️ Attiva timer</button>
     <button id="tpause" type="button" hidden aria-label="Pausa">⏸</button>
     <button id="tx" type="button" hidden aria-label="Spegni il timer">✕</button>
     <span id="cnt"></span>
-  </div>
-</header>
+</div>
 <div id="tpan" hidden>
   <button id="dm" type="button" aria-label="Meno tempo">−</button>
   <input id="dur" type="number" inputmode="numeric" min="10" max="600" step="10" aria-label="Durata del timer in secondi">
@@ -127,22 +132,25 @@ h1{font-size:21px;font-weight:800;margin:0}
 </div>
 <div id="tmsg" role="status" hidden>⏰ Tempo scaduto</div>
 
+<p id="desc">Fai indovinare la parola senza dire quelle maledette.</p> <!-- 27/12: sempre visibile -->
+
 <div id="idle" class="box">
-  <h2>Fai indovinare la parola!</h2>
-  <p>Dai indizi senza dire la parola né quelle vietate.</p>
+  <h2>Apri il grimorio</h2> <!-- 27/12: la descrizione ora è sopra -->
   <button id="via" class="main" type="button">▶ Via</button>
   <div id="vmsg"></div>
 </div>
 
 <div id="play" hidden>
   <div id="face" class="box">
-    <div class="lab">★ Da far indovinare</div>
+    <svg class="corner tl" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V12C2 6 6 2 12 2h26M7 30V14c0-4 3-7 7-7h16M7 18c8 0 11-3 11-11"/></svg><svg class="corner tr" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V12C2 6 6 2 12 2h26M7 30V14c0-4 3-7 7-7h16M7 18c8 0 11-3 11-11"/></svg><svg class="corner bl" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V12C2 6 6 2 12 2h26M7 30V14c0-4 3-7 7-7h16M7 18c8 0 11-3 11-11"/></svg><svg class="corner br" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V12C2 6 6 2 12 2h26M7 30V14c0-4 3-7 7-7h16M7 18c8 0 11-3 11-11"/></svg> <!-- 27/12: angoli dorati -->
+    <div class="lab">Parola da indovinare</div>
     <div id="word"></div>
-    <div class="ban">🚫 Non puoi dire</div>
+    <div class="sep">☾</div>
+    <div class="ban">Parole maledette</div> <!-- 27/12 -->
     <div id="vlist"></div>
     <div id="hint"></div>
   </div>
-  <div id="bar"><button id="skip" type="button">⏭ Salta</button><button id="ok" type="button">✓ Indovinata!</button></div>
+  <div id="bar"><button id="skip" type="button">↺ Salta</button><button id="ok" type="button">✓ Indovinata</button></div>
   <button id="fr" type="button">⏹ Fine round</button>
 </div>
 
@@ -158,7 +166,7 @@ h1{font-size:21px;font-weight:800;margin:0}
 <div id="toast"><span id="ttxt">Carta eliminata</span><button id="annulla" type="button">ANNULLA</button></div>
 
 <details id="gest">
-  <summary>Gestisci le carte</summary>
+  <summary>📜 Gestisci le carte</summary>
   <div class="blk">
     <h3>Aggiungi una carta</h3>
     <input class="in" id="nw" placeholder="Parola da indovinare (es. Pizza)" maxlength="30" autocomplete="off">
@@ -175,7 +183,7 @@ h1{font-size:21px;font-weight:800;margin:0}
     <div id="lista"></div>
   </div>
 </details>
-<div id="sync">Solo su questo browser.</div>
+<div id="sync">🧪 Dati salvati sul grimorio (solo su questo browser).</div>
 </div>
 
 <script>
@@ -262,7 +270,7 @@ S.hidden=S.hidden.map(String);
 const saveLocal=()=>{
   try{
     localStorage.setItem(KEY,JSON.stringify({custom:S.custom.map(({id,w,v})=>({id,w,v})),hidden:S.hidden,dur:S.dur}));
-    $('sync').textContent='Solo su questo browser.';
+    $('sync').textContent='🧪 Dati salvati sul grimorio (solo su questo browser).'; // 27/12: testo
   }catch(e){$('sync').textContent='Memoria del browser bloccata: le modifiche non restano.'} // 26/12: avviso
 };
 
